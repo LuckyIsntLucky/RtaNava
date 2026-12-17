@@ -1,7 +1,9 @@
 """Writes contracts/v1/schemas/*.json from the Pydantic models, and examples/*.json from real results.
 
-    python -m rtanava.export_contracts            # schemas only
-    python -m rtanava.export_contracts --examples # also copy example files from experiments/results/report
+    python -m rtanava.export_contracts                 # all schemas (experiment ones skipped if unavailable)
+    python -m rtanava.export_contracts --engine-only   # Developer 1's schemas only
+    python -m rtanava.export_contracts --strict        # fail if any schema cannot be written
+    python -m rtanava.export_contracts --examples      # also copy example files from experiments/results/report
 """
 from __future__ import annotations
 
@@ -13,12 +15,30 @@ ROOT = Path(__file__).resolve().parent.parent
 CONTRACTS = ROOT / "contracts" / "v1"
 
 
-def export_schemas() -> list[str]:
+def engine_models() -> dict:
+    """Models owned by Developer 1 (rtanava/models.py). Always available."""
     from rtanava.models import Decision, RecoveryInput, TimelineEvent
+    return {"Decision": Decision, "RecoveryInput": RecoveryInput, "TimelineEvent": TimelineEvent}
+
+
+def experiment_models() -> dict:
+    """Models owned by Developer 2 (experiments/models.py). Raises ImportError if that code is unfinished."""
     from experiments.models import ExperimentSummary, Scenario, ScenarioDetail, ScenarioSummary, Truth
-    models = {"Decision": Decision, "RecoveryInput": RecoveryInput, "TimelineEvent": TimelineEvent,
-              "Scenario": Scenario, "Truth": Truth, "ScenarioSummary": ScenarioSummary,
-              "ScenarioDetail": ScenarioDetail, "ExperimentSummary": ExperimentSummary}
+    return {"Scenario": Scenario, "Truth": Truth, "ScenarioSummary": ScenarioSummary,
+            "ScenarioDetail": ScenarioDetail, "ExperimentSummary": ExperimentSummary}
+
+
+def export_schemas(strict: bool = False, engine_only: bool = False) -> list[str]:
+    """Write one JSON Schema per model. Developer 1 can run this without Developer 2's code:
+    experiment schemas are skipped (with a message) unless `strict` is set."""
+    models = engine_models()
+    if not engine_only:
+        try:
+            models.update(experiment_models())
+        except Exception as exc:                       # missing or unfinished experiments package
+            if strict:
+                raise
+            print(f"skipped experiment schemas ({type(exc).__name__}: {exc}); use --strict to fail instead")
     out = CONTRACTS / "schemas"
     out.mkdir(parents=True, exist_ok=True)
     for name, m in models.items():
@@ -48,6 +68,6 @@ def export_examples() -> list[str]:
 
 
 if __name__ == "__main__":
-    print("schemas:", export_schemas())
+    print("schemas:", export_schemas(strict="--strict" in sys.argv, engine_only="--engine-only" in sys.argv))
     if "--examples" in sys.argv:
         print("examples:", export_examples())
