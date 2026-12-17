@@ -110,3 +110,24 @@ def test_non_python_data_file_is_a_documented_blind_spot(toy):
     edit(toy, "shop/loyalty.json", '"gold": 3', '"gold": 4')
     d = decide(toy, rec)
     assert d.decision == "CONTINUE"        # coverage.py cannot see JSON files: this limit is stated in the docs
+
+
+def test_coverage_paths_with_backslashes_are_normalised(tmp_path):
+    from rtanava.testdeps import _norm
+
+    assert _norm("shop\\cart.py", tmp_path) == "shop/cart.py"
+    assert _norm(".\\tests\\conftest.py", tmp_path) == "tests/conftest.py"
+
+
+def test_non_ascii_test_output_does_not_break_the_runner(toy):
+    """The runner should handle non-ASCII pytest output on Windows."""
+    (toy / "tests" / "test_unicode.py").write_text(
+        "def test_unicode():\n    print('caf\\u00e9 \\u2713 \\u4e2d\\u6587')\n    assert True\n",
+        encoding="utf-8",
+    )
+
+    rec = Recorder.start(toy)
+    outcomes = rec.run_tests(["tests/test_unicode.py"])
+    rec.close()
+
+    assert outcomes == {"tests/test_unicode.py::test_unicode": "passed"}

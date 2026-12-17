@@ -104,8 +104,9 @@ def run_pytest(repo, tests: Optional[list[str]] = None, coverage: bool = True,
         cmd += ["--cov", f"--cov-config={rc}", "--cov-context=test", "--cov-report="]
     cmd += list(tests or [])
     t0 = time.perf_counter()
-    proc = subprocess.run(cmd, cwd=str(repo), capture_output=True, text=True, timeout=timeout,
-                          env=pytest_env({"CHANGEGUARD_OUTCOMES": out_path, "COVERAGE_FILE": str(cov_file)}))
+    proc = subprocess.run(cmd, cwd=str(repo), capture_output=True, text=True,
+                      encoding="utf-8", errors="replace", timeout=timeout,
+                      env=pytest_env({"CHANGEGUARD_OUTCOMES": out_path, "COVERAGE_FILE": str(cov_file)}))
     dur = time.perf_counter() - t0
     try:
         outcomes = json.loads(Path(out_path).read_text(encoding="utf-8") or "{}")
