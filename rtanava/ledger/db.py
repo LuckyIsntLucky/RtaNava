@@ -211,3 +211,15 @@ class Ledger:
 
     def tested_ids(self, run_id: str) -> list[str]:
         return sorted(self.latest_test_results(run_id))
+
+
+def open_reader(path) -> "Ledger":
+    """Open an existing ledger for READING raw facts (the `LedgerReader` interface in interfaces.py).
+
+    Other code (Baseline B in experiments/) calls this function instead of importing the Ledger class,
+    so the ledger's internals can change without breaking the other developer.
+    """
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"no ledger at {path} - was the run recorded?")
+    return Ledger(path)

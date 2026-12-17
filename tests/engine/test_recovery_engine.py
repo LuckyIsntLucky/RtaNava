@@ -131,3 +131,26 @@ def test_non_ascii_test_output_does_not_break_the_runner(toy):
     rec.close()
 
     assert outcomes == {"tests/test_unicode.py::test_unicode": "passed"}
+
+
+def test_open_reader_reads_raw_facts_and_rejects_a_missing_ledger(tmp_path):
+    from rtanava.ledger.db import Ledger, open_reader
+
+    path = tmp_path / "ledger.db"
+    ledger = Ledger(path)
+    ledger.create_run("run-1", tmp_path)
+    ledger.add_event("run-1", "READ", path="shop/auth.py", hash_after="abc")
+    ledger.add_event("run-1", "WRITE", path="shop/cart.py", hash_after="def")
+    ledger.close()
+
+    reader = open_reader(path)
+    try:
+        assert reader.run_exists("run-1")
+        assert reader.read_files("run-1") == {"shop/auth.py": "abc"}
+        assert reader.agent_written_files("run-1") == {"shop/cart.py": "def"}
+        assert reader.tested_ids("run-1") == []
+    finally:
+        reader.close()
+
+    with pytest.raises(FileNotFoundError):
+        open_reader(tmp_path / "missing.db")
