@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "eco-ai-changeguard"
+version = "0.1.0"
+description = "Agent-aware recovery after interruptions for AI coding agents"
+requires-python = ">=3.12"
+dependencies = [
+  "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-testmon==2.4.2", "coverage==7.18.0",
+  "pydantic==2.14.4", "typer==0.29.3", "click==8.5.1",
+  "fastapi==0.168.1", "uvicorn==0.57.0", "httpx==0.29.0",
+]
+
+[project.scripts]
+changeguard = "changeguard.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["changeguard*", "experiments*"]
+
+[tool.setuptools.package-data]
+experiments = ["toy_repo/**/*"]
+
+[tool.pytest.ini_options]
+# Only OUR tests. The toy repo has its own tests that must not run here.
+testpaths = ["tests"]
+norecursedirs = ["toy_repo", "node_modules", ".venv", "frontend"]
+addopts = "-q"

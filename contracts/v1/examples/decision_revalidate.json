@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0",
+  "approach": "changeguard",
+  "decision": "REVALIDATE",
+  "ledger_complete": true,
+  "changes": [
+    {
+      "change_id": "c1",
+      "file": "shop/cart.py",
+      "kind": "modified",
+      "actor": "agent",
+      "phase": "agent",
+      "base_hash": "0ff512b5ac1dd8a8e5bd5cea9aebea5abe181ab6e90750eb3f23e2752a4dc962",
+      "current_hash": "91741c09d3b10f53f8806cbad8c348089aab45afa512eed3c28f235506d33fca",
+      "symbols": [
+        "count"
+      ],
+      "format_only": false
+    },
+    {
+      "change_id": "c2",
+      "file": "shop/config.py",
+      "kind": "modified",
+      "actor": "external",
+      "phase": "interruption",
+      "base_hash": "1ba555860e3506b88026a2f5d760a5466246ad4c8158195f1b4fd1cfc18845e3",
+      "current_hash": "0dcb09d816c3f3ce2b233597a71bc9b52e62153206bbac89ee8243b388eb84bf",
+      "symbols": [
+        "tax_rate"
+      ],
+      "format_only": false
+    }
+  ],
+  "stale_evidence": [
+    {
+      "evidence_id": "obs-2",
+      "kind": "observation",
+      "subject": "shop/config.py::*",
+      "status": "stale",
+      "reason_codes": [
+        "OBS_SYMBOL_CHANGED"
+      ],
+      "files": [
+        "shop/config.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_total",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_total",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/config.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_price_includes_tax",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_price_includes_tax",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/config.py"
+      ]
+    }
+  ],
+  "fresh_evidence": [
+    {
+      "evidence_id": "obs-3",
+      "kind": "observation",
+      "subject": "shop/pricing.py::price",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "wobs-4",
+      "kind": "observation",
+      "subject": "shop/cart.py::*",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": [
+        "shop/cart.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_auth.py::test_admin",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_admin",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_auth.py::test_login",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_login",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_cart_limit",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_cart_limit",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_count",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_count",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_inventory.py::test_in_stock",
+      "kind": "test_result",
+      "subject": "tests/test_inventory.py::test_in_stock",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_loyalty.py::test_gold_multiplier",
+      "kind": "test_result",
+      "subject": "tests/test_loyalty.py::test_gold_multiplier",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_charge_receipt",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_charge_receipt",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_validate_card",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_validate_card",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_base_price",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_base_price",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_book_discount",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_book_discount",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_utils.py::test_format_money",
+      "kind": "test_result",
+      "subject": "tests/test_utils.py::test_format_money",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    }
+  ],
+  "tests_to_rerun": [
+    "tests/test_cart.py::test_total",
+    "tests/test_pricing.py::test_price_includes_tax"
+  ],
+  "rerun_all": false,
+  "reread_files": [
+    "shop/config.py"
+  ],
+  "reasons": [
+    {
+      "code": "OBS_SYMBOL_CHANGED",
+      "message": "Observation shop/config.py::* is stale: shop/config.py changed externally (symbols: tax_rate).",
+      "files": [
+        "shop/config.py"
+      ],
+      "evidence_ids": [
+        "obs-2"
+      ],
+      "change_ids": [
+        "c2"
+      ]
+    },
+    {
+      "code": "TEST_DEP_CHANGED",
+      "message": "2 recorded test result(s) were executed against files that changed outside the agent's recorded work (shop/config.py): tests/test_cart.py::test_total, tests/test_pricing.py::test_price_includes_tax.",
+      "files": [
+        "shop/config.py"
+      ],
+      "evidence_ids": [
+        "test-tests/test_cart.py::test_total",
+        "test-tests/test_pricing.py::test_price_includes_tax"
+      ],
+      "change_ids": [
+        "c2"
+      ]
+    }
+  ],
+  "summary": "Revalidate first: 1 file(s) to re-read, 2 test(s) to re-run."
+}

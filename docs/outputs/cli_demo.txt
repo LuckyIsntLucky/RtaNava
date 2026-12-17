@@ -1,0 +1,25 @@
+> changeguard start
+started run run-40d3248c  (21 files, ledger: .changeguard/ledger.db)
+> changeguard record read shop/config.py
+recorded read of shop/config.py
+> changeguard record read shop/pricing.py --symbol price
+recorded read of shop/pricing.py (symbols: price)
+> changeguard record test
+recorded 13 test results (13 passed)
+> (agent edits shop/cart.py: count() now returns len(list(cart)))
+> changeguard record edit shop/cart.py
+recorded edit of shop/cart.py
+> (developer edits shop/config.py while the agent is away: tax 0.10 -> 0.12)
+> changeguard decide
+DECISION: REVALIDATE
+Revalidate first: 1 file(s) to re-read, 4 test(s) to re-run.
+
+Why:
+  [OBS_SYMBOL_CHANGED] Observation shop/config.py::* is stale: shop/config.py changed externally (symbols: tax_rate).
+  [TEST_DEP_CHANGED] 2 recorded test result(s) were executed against files that changed outside the agent's recorded work (shop/cart.py, shop/config.py): tests/test_cart.py::test_total, tests/test_pricing.py::test_price_includes_tax.
+  [AGENT_EDIT_UNTESTED] 3 recorded test result(s) ran before the agent edited the files they execute (shop/cart.py, shop/config.py): tests/test_cart.py::test_cart_limit, tests/test_cart.py::test_count, tests/test_cart.py::test_total.
+  [AGENT_EDIT_UNTESTED] The agent edited shop/cart.py but no later test run executed it.
+
+What changed:
+  - shop/cart.py modified by the agent (count)
+  - shop/config.py modified during the interruption by external (tax_rate)

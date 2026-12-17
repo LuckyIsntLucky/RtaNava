@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+*.egg-info/
+.pytest_cache/
+.coverage
+.coverage.*
+.testmondata*
+# ChangeGuard working data
+.changeguard/
+experiments/results/
+experiments/scenarios/
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/public/data/
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,267 @@
+{
+  "$defs": {
+    "ApproachSummary": {
+      "properties": {
+        "approach": {
+          "title": "Approach",
+          "type": "string"
+        },
+        "scenarios": {
+          "title": "Scenarios",
+          "type": "integer"
+        },
+        "correct": {
+          "title": "Correct",
+          "type": "integer"
+        },
+        "wrong_continue": {
+          "title": "Wrong Continue",
+          "type": "integer"
+        },
+        "wrong_continue_denominator": {
+          "title": "Wrong Continue Denominator",
+          "type": "integer"
+        },
+        "under_cautious": {
+          "title": "Under Cautious",
+          "type": "integer"
+        },
+        "over_cautious": {
+          "title": "Over Cautious",
+          "type": "integer"
+        },
+        "over_cautious_denominator": {
+          "title": "Over Cautious Denominator",
+          "type": "integer"
+        },
+        "missed_stale_tests": {
+          "title": "Missed Stale Tests",
+          "type": "integer"
+        },
+        "stale_tests_total": {
+          "title": "Stale Tests Total",
+          "type": "integer"
+        },
+        "test_recall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Test Recall"
+        },
+        "tests_rerun_total": {
+          "title": "Tests Rerun Total",
+          "type": "integer"
+        },
+        "tests_full_suite_total": {
+          "title": "Tests Full Suite Total",
+          "type": "integer"
+        },
+        "rerun_seconds_total": {
+          "title": "Rerun Seconds Total",
+          "type": "number"
+        },
+        "full_suite_seconds_total": {
+          "title": "Full Suite Seconds Total",
+          "type": "number"
+        },
+        "overwrites": {
+          "title": "Overwrites",
+          "type": "integer"
+        },
+        "overwrite_denominator": {
+          "title": "Overwrite Denominator",
+          "type": "integer"
+        },
+        "attribution_correct": {
+          "title": "Attribution Correct",
+          "type": "integer"
+        },
+        "attribution_total": {
+          "title": "Attribution Total",
+          "type": "integer"
+        },
+        "obs_precision": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Obs Precision"
+        },
+        "obs_recall": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Obs Recall"
+        },
+        "obs_tp": {
+          "title": "Obs Tp",
+          "type": "integer"
+        },
+        "obs_fp": {
+          "title": "Obs Fp",
+          "type": "integer"
+        },
+        "obs_fn": {
+          "title": "Obs Fn",
+          "type": "integer"
+        },
+        "explanation_ok": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Explanation Ok"
+        },
+        "explanation_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Explanation Total"
+        },
+        "decide_seconds_median": {
+          "title": "Decide Seconds Median",
+          "type": "number"
+        },
+        "nondeterministic": {
+          "title": "Nondeterministic",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "approach",
+        "scenarios",
+        "correct",
+        "wrong_continue",
+        "wrong_continue_denominator",
+        "under_cautious",
+        "over_cautious",
+        "over_cautious_denominator",
+        "missed_stale_tests",
+        "stale_tests_total",
+        "test_recall",
+        "tests_rerun_total",
+        "tests_full_suite_total",
+        "rerun_seconds_total",
+        "full_suite_seconds_total",
+        "overwrites",
+        "overwrite_denominator",
+        "attribution_correct",
+        "attribution_total",
+        "obs_precision",
+        "obs_recall",
+        "obs_tp",
+        "obs_fp",
+        "obs_fn",
+        "explanation_ok",
+        "explanation_total",
+        "decide_seconds_median",
+        "nondeterministic"
+      ],
+      "title": "ApproachSummary",
+      "type": "object"
+    },
+    "FamilyRow": {
+      "properties": {
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "scenarios": {
+          "title": "Scenarios",
+          "type": "integer"
+        },
+        "per_approach": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "title": "Per Approach",
+          "type": "object"
+        }
+      },
+      "required": [
+        "family",
+        "scenarios",
+        "per_approach"
+      ],
+      "title": "FamilyRow",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scenario_count": {
+      "title": "Scenario Count",
+      "type": "integer"
+    },
+    "repeats": {
+      "title": "Repeats",
+      "type": "integer"
+    },
+    "approaches": {
+      "items": {
+        "$ref": "#/$defs/ApproachSummary"
+      },
+      "title": "Approaches",
+      "type": "array"
+    },
+    "families": {
+      "items": {
+        "$ref": "#/$defs/FamilyRow"
+      },
+      "title": "Families",
+      "type": "array"
+    },
+    "recording_overhead": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Recording Overhead",
+      "type": "object"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "scenario_count",
+    "repeats",
+    "approaches",
+    "families"
+  ],
+  "title": "ExperimentSummary",
+  "type": "object"
+}

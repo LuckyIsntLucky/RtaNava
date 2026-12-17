@@ -1,0 +1,48 @@
+{
+  "description": "Everything an approach may look at when the agent resumes.",
+  "properties": {
+    "repo_path": {
+      "title": "Repo Path",
+      "type": "string"
+    },
+    "ledger_path": {
+      "title": "Ledger Path",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "base_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base Commit"
+    },
+    "checkpoint_commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Checkpoint Commit"
+    }
+  },
+  "required": [
+    "repo_path",
+    "ledger_path",
+    "run_id"
+  ],
+  "title": "RecoveryInput",
+  "type": "object"
+}

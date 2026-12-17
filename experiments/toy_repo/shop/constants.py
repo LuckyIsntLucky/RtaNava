@@ -1,0 +1,2 @@
+MAX_ITEMS = 5
+CURRENCY = "USD"

@@ -1,0 +1,746 @@
+{
+  "$defs": {
+    "Change": {
+      "properties": {
+        "change_id": {
+          "title": "Change Id",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "modified",
+            "deleted"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "actor": {
+          "enum": [
+            "agent",
+            "external",
+            "unknown"
+          ],
+          "title": "Actor",
+          "type": "string"
+        },
+        "phase": {
+          "enum": [
+            "agent",
+            "interruption"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "base_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Hash"
+        },
+        "current_hash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Hash"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "format_only": {
+          "default": false,
+          "title": "Format Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "change_id",
+        "file",
+        "kind",
+        "actor",
+        "phase"
+      ],
+      "title": "Change",
+      "type": "object"
+    },
+    "Decision": {
+      "properties": {
+        "schema_version": {
+          "default": "1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "approach": {
+          "title": "Approach",
+          "type": "string"
+        },
+        "decision": {
+          "enum": [
+            "CONTINUE",
+            "REVALIDATE",
+            "ESCALATE"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "ledger_complete": {
+          "default": true,
+          "title": "Ledger Complete",
+          "type": "boolean"
+        },
+        "changes": {
+          "items": {
+            "$ref": "#/$defs/Change"
+          },
+          "title": "Changes",
+          "type": "array"
+        },
+        "stale_evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Stale Evidence",
+          "type": "array"
+        },
+        "fresh_evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Fresh Evidence",
+          "type": "array"
+        },
+        "tests_to_rerun": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tests To Rerun",
+          "type": "array"
+        },
+        "rerun_all": {
+          "default": false,
+          "title": "Rerun All",
+          "type": "boolean"
+        },
+        "reread_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reread Files",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approach",
+        "decision"
+      ],
+      "title": "Decision",
+      "type": "object"
+    },
+    "Evidence": {
+      "properties": {
+        "evidence_id": {
+          "title": "Evidence Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "observation",
+            "test_result"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "subject": {
+          "title": "Subject",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "fresh",
+            "stale"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "reason_codes": {
+          "items": {
+            "enum": [
+              "OBS_FILE_CHANGED",
+              "OBS_SYMBOL_CHANGED",
+              "TEST_DEP_CHANGED",
+              "AGENT_EDIT_UNTESTED",
+              "EDIT_OVERLAP",
+              "EDIT_REVERTED",
+              "FORMAT_ONLY",
+              "LEDGER_INCOMPLETE",
+              "MASS_CHANGE",
+              "NEW_OR_DELETED_FILE",
+              "NO_RELEVANT_CHANGE"
+            ],
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        }
+      },
+      "required": [
+        "evidence_id",
+        "kind",
+        "subject",
+        "status"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Outcome": {
+      "properties": {
+        "approach": {
+          "title": "Approach",
+          "type": "string"
+        },
+        "decision": {
+          "title": "Decision",
+          "type": "string"
+        },
+        "expected_decision": {
+          "title": "Expected Decision",
+          "type": "string"
+        },
+        "correct": {
+          "title": "Correct",
+          "type": "boolean"
+        },
+        "wrong_continue": {
+          "title": "Wrong Continue",
+          "type": "boolean"
+        },
+        "under_cautious": {
+          "title": "Under Cautious",
+          "type": "boolean"
+        },
+        "over_cautious": {
+          "title": "Over Cautious",
+          "type": "boolean"
+        },
+        "missed_stale_tests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missed Stale Tests",
+          "type": "array"
+        },
+        "stale_tests_total": {
+          "title": "Stale Tests Total",
+          "type": "integer"
+        },
+        "tests_rerun": {
+          "title": "Tests Rerun",
+          "type": "integer"
+        },
+        "rerun_seconds": {
+          "title": "Rerun Seconds",
+          "type": "number"
+        },
+        "decide_seconds": {
+          "title": "Decide Seconds",
+          "type": "number"
+        },
+        "overwritten_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Overwritten Files",
+          "type": "array"
+        },
+        "attribution_correct": {
+          "title": "Attribution Correct",
+          "type": "integer"
+        },
+        "attribution_total": {
+          "title": "Attribution Total",
+          "type": "integer"
+        },
+        "obs_tp": {
+          "title": "Obs Tp",
+          "type": "integer"
+        },
+        "obs_fp": {
+          "title": "Obs Fp",
+          "type": "integer"
+        },
+        "obs_fn": {
+          "title": "Obs Fn",
+          "type": "integer"
+        },
+        "explanation_ok": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Explanation Ok"
+        },
+        "explanation_failures": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Explanation Failures",
+          "type": "array"
+        },
+        "deterministic": {
+          "default": true,
+          "title": "Deterministic",
+          "type": "boolean"
+        },
+        "reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reason Codes",
+          "type": "array"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "approach",
+        "decision",
+        "expected_decision",
+        "correct",
+        "wrong_continue",
+        "under_cautious",
+        "over_cautious",
+        "missed_stale_tests",
+        "stale_tests_total",
+        "tests_rerun",
+        "rerun_seconds",
+        "decide_seconds",
+        "overwritten_files",
+        "attribution_correct",
+        "attribution_total",
+        "obs_tp",
+        "obs_fp",
+        "obs_fn"
+      ],
+      "title": "Outcome",
+      "type": "object"
+    },
+    "Reason": {
+      "properties": {
+        "code": {
+          "enum": [
+            "OBS_FILE_CHANGED",
+            "OBS_SYMBOL_CHANGED",
+            "TEST_DEP_CHANGED",
+            "AGENT_EDIT_UNTESTED",
+            "EDIT_OVERLAP",
+            "EDIT_REVERTED",
+            "FORMAT_ONLY",
+            "LEDGER_INCOMPLETE",
+            "MASS_CHANGE",
+            "NEW_OR_DELETED_FILE",
+            "NO_RELEVANT_CHANGE"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "change_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Change Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "TimelineEvent": {
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "enum": [
+                "agent",
+                "external",
+                "unknown"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actor"
+        }
+      },
+      "required": [
+        "seq",
+        "kind"
+      ],
+      "title": "TimelineEvent",
+      "type": "object"
+    },
+    "Truth": {
+      "properties": {
+        "scenario_id": {
+          "title": "Scenario Id",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "variant": {
+          "title": "Variant",
+          "type": "string"
+        },
+        "late_start": {
+          "title": "Late Start",
+          "type": "boolean"
+        },
+        "unobserved_agent_activity": {
+          "title": "Unobserved Agent Activity",
+          "type": "boolean"
+        },
+        "interruption_changes": {
+          "items": {
+            "$ref": "#/$defs/TruthChange"
+          },
+          "title": "Interruption Changes",
+          "type": "array"
+        },
+        "agent_edited_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Agent Edited Files",
+          "type": "array"
+        },
+        "overlap_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Overlap Files",
+          "type": "array"
+        },
+        "disjoint_external_on_agent_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Disjoint External On Agent Files",
+          "type": "array"
+        },
+        "semantic_external_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Semantic External Files",
+          "type": "array"
+        },
+        "mass_change": {
+          "default": false,
+          "title": "Mass Change",
+          "type": "boolean"
+        },
+        "reverted_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reverted Files",
+          "type": "array"
+        },
+        "reread_needed_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Reread Needed Files",
+          "type": "array"
+        },
+        "untested_edit_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Untested Edit Files",
+          "type": "array"
+        },
+        "recorded_tests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Recorded Tests",
+          "type": "array"
+        },
+        "stale_tests": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stale Tests",
+          "type": "array"
+        },
+        "all_observations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "All Observations",
+          "type": "array"
+        },
+        "stale_observations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Stale Observations",
+          "type": "array"
+        },
+        "resume_write_files": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Resume Write Files",
+          "type": "array"
+        },
+        "expected_decision": {
+          "title": "Expected Decision",
+          "type": "string"
+        },
+        "expected_reason_codes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Expected Reason Codes",
+          "type": "array"
+        },
+        "full_suite_seconds": {
+          "title": "Full Suite Seconds",
+          "type": "number"
+        },
+        "full_suite_count": {
+          "title": "Full Suite Count",
+          "type": "integer"
+        },
+        "flaky": {
+          "default": false,
+          "title": "Flaky",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "scenario_id",
+        "family",
+        "variant",
+        "late_start",
+        "unobserved_agent_activity",
+        "interruption_changes",
+        "agent_edited_files",
+        "overlap_files",
+        "reverted_files",
+        "reread_needed_files",
+        "untested_edit_files",
+        "recorded_tests",
+        "stale_tests",
+        "all_observations",
+        "stale_observations",
+        "resume_write_files",
+        "expected_decision",
+        "expected_reason_codes",
+        "full_suite_seconds",
+        "full_suite_count"
+      ],
+      "title": "Truth",
+      "type": "object"
+    },
+    "TruthChange": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "modified",
+            "deleted"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "actor": {
+          "enum": [
+            "agent",
+            "external",
+            "unknown"
+          ],
+          "title": "Actor",
+          "type": "string"
+        },
+        "format_only": {
+          "default": false,
+          "title": "Format Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "kind",
+        "actor"
+      ],
+      "title": "TruthChange",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "timeline": {
+      "items": {
+        "$ref": "#/$defs/TimelineEvent"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "truth": {
+      "$ref": "#/$defs/Truth"
+    },
+    "outcomes": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Outcome"
+      },
+      "title": "Outcomes",
+      "type": "object"
+    },
+    "decisions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/Decision"
+      },
+      "title": "Decisions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "family",
+    "variant",
+    "description",
+    "timeline",
+    "truth",
+    "outcomes",
+    "decisions"
+  ],
+  "title": "ScenarioDetail",
+  "type": "object"
+}

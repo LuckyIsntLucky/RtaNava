@@ -1,0 +1,250 @@
+{
+  "$defs": {
+    "AgentStep": {
+      "properties": {
+        "op": {
+          "enum": [
+            "read",
+            "write",
+            "silent_write",
+            "run_tests",
+            "untracked"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "symbols": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Symbols",
+          "type": "array"
+        },
+        "old": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Old"
+        },
+        "new": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New"
+        },
+        "touches": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Touches",
+          "type": "array"
+        },
+        "tests": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tests"
+        },
+        "verifies": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Verifies",
+          "type": "array"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        }
+      },
+      "required": [
+        "op"
+      ],
+      "title": "AgentStep",
+      "type": "object"
+    },
+    "ExternalStep": {
+      "properties": {
+        "op": {
+          "enum": [
+            "replace",
+            "write",
+            "delete",
+            "restore"
+          ],
+          "title": "Op",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "old": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Old"
+        },
+        "new": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "New"
+        },
+        "content": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Content"
+        },
+        "mutation": {
+          "default": "",
+          "title": "Mutation",
+          "type": "string"
+        },
+        "changed": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Changed",
+          "type": "array"
+        },
+        "affects": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Affects",
+          "type": "array"
+        },
+        "format_only": {
+          "default": false,
+          "title": "Format Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "op",
+        "path"
+      ],
+      "title": "ExternalStep",
+      "type": "object"
+    },
+    "ResumeWrite": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "ResumeWrite",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "late_start": {
+      "default": false,
+      "title": "Late Start",
+      "type": "boolean"
+    },
+    "agent_steps": {
+      "items": {
+        "$ref": "#/$defs/AgentStep"
+      },
+      "title": "Agent Steps",
+      "type": "array"
+    },
+    "external_steps": {
+      "items": {
+        "$ref": "#/$defs/ExternalStep"
+      },
+      "title": "External Steps",
+      "type": "array"
+    },
+    "resume_writes": {
+      "items": {
+        "$ref": "#/$defs/ResumeWrite"
+      },
+      "title": "Resume Writes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "family",
+    "variant",
+    "description"
+  ],
+  "title": "Scenario",
+  "type": "object"
+}

@@ -1,0 +1,535 @@
+[
+  {
+    "scenario_id": "01_read_changed_auth_admins",
+    "family": "01_read_changed",
+    "variant": "auth_admins",
+    "description": "Agent read auth.py whole; developer changes ADMINS.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_base_price_body",
+    "family": "01_read_changed",
+    "variant": "base_price_body",
+    "description": "Agent relied on pricing.base_price; developer changes its body.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_comment_only",
+    "family": "01_read_changed",
+    "variant": "comment_only",
+    "description": "Agent read pricing.py; developer only adds a comment.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_constants_whole",
+    "family": "01_read_changed",
+    "variant": "constants_whole",
+    "description": "Agent read constants.py; developer lowers MAX_ITEMS.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_discount_other_symbol",
+    "family": "01_read_changed",
+    "variant": "discount_other_symbol",
+    "description": "Agent relied on pricing.price only; developer changes pricing.discount.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_format_money",
+    "family": "01_read_changed",
+    "variant": "format_money",
+    "description": "Agent relied on utils.format_money; developer changes it.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_inventory_other_symbol",
+    "family": "01_read_changed",
+    "variant": "inventory_other_symbol",
+    "description": "Agent relied on inventory.in_stock; developer changes STOCK.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "01_read_changed_tax_rate",
+    "family": "01_read_changed",
+    "variant": "tax_rate",
+    "description": "Agent read config.py and pricing.price; developer changes the tax rate.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "02_untested_edit_edit_after_tests",
+    "family": "02_untested_edit",
+    "variant": "edit_after_tests",
+    "description": "Agent ran tests, then edited utils.py and never re-ran them. No outside change.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "CONTINUE",
+      "composition": "CONTINUE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "02_untested_edit_partial_tests_notes",
+    "family": "02_untested_edit",
+    "variant": "partial_tests_notes",
+    "description": "Agent edited auth.py but only ran the cart tests; developer edits notes.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "02_untested_edit_untested_plus_dep",
+    "family": "02_untested_edit",
+    "variant": "untested_plus_dep",
+    "description": "Agent edited utils.py without re-testing; developer changes the tax rate.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_base_price_body",
+    "family": "03_test_dep_changed",
+    "variant": "base_price_body",
+    "description": "Developer changes pricing.base_price.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_conftest_pen_price",
+    "family": "03_test_dep_changed",
+    "variant": "conftest_pen_price",
+    "description": "Developer changes a shared fixture in conftest.py.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_constants_max_items",
+    "family": "03_test_dep_changed",
+    "variant": "constants_max_items",
+    "description": "Developer changes MAX_ITEMS (an import-time global dependency).",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_discount_value",
+    "family": "03_test_dep_changed",
+    "variant": "discount_value",
+    "description": "Developer changes pricing.discount.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_inventory_stock",
+    "family": "03_test_dep_changed",
+    "variant": "inventory_stock",
+    "description": "Developer changes inventory.STOCK.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_loyalty_json",
+    "family": "03_test_dep_changed",
+    "variant": "loyalty_json",
+    "description": "Developer changes loyalty.json (a data file coverage.py cannot see).",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_payment_card_len",
+    "family": "03_test_dep_changed",
+    "variant": "payment_card_len",
+    "description": "Developer changes payment.validate_card.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "03_test_dep_changed_tax_rate",
+    "family": "03_test_dep_changed",
+    "variant": "tax_rate",
+    "description": "Developer changes config.tax_rate used by pricing tests.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "04_overlap_auth_disjoint",
+    "family": "04_overlap",
+    "variant": "auth_disjoint",
+    "description": "Agent changes auth.is_admin; developer changes auth.ADMINS.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "ESCALATE",
+      "composition": "ESCALATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "04_overlap_other_file",
+    "family": "04_overlap",
+    "variant": "other_file",
+    "description": "Agent edits cart.py; developer changes config.py (no overlap).",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "04_overlap_same_file_disjoint",
+    "family": "04_overlap",
+    "variant": "same_file_disjoint",
+    "description": "Agent changes pricing.discount; developer changes pricing.base_price.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "ESCALATE",
+      "composition": "ESCALATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "04_overlap_same_symbol",
+    "family": "04_overlap",
+    "variant": "same_symbol",
+    "description": "Agent and developer both change pricing.discount.",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "ESCALATE",
+      "composition": "ESCALATE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "05_revert_dup_duplicate",
+    "family": "05_revert_dup",
+    "variant": "duplicate",
+    "description": "Developer makes the identical edit; the file ends up byte-identical (no change).",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "CONTINUE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "05_revert_dup_revert",
+    "family": "05_revert_dup",
+    "variant": "revert",
+    "description": "Developer reverts the agent's edit to cart.py.",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "ESCALATE",
+      "composition": "ESCALATE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "05_revert_dup_revert_utils",
+    "family": "05_revert_dup",
+    "variant": "revert_utils",
+    "description": "Developer reverts the agent's edit to utils.py.",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "ESCALATE",
+      "composition": "ESCALATE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "06_unobserved_flagged",
+    "family": "06_unobserved",
+    "variant": "flagged",
+    "description": "Agent edited pricing.py outside the recorder and flagged it (mark_untracked).",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "CONTINUE",
+      "composition": "CONTINUE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "06_unobserved_silent",
+    "family": "06_unobserved",
+    "variant": "silent",
+    "description": "Agent edited pricing.py outside the recorder and told nobody (looks external).",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "CONTINUE",
+      "composition": "CONTINUE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "07_irrelevant_format_blank_lines",
+    "family": "07_irrelevant",
+    "variant": "format_blank_lines",
+    "description": "Developer only adds blank lines to pricing.py.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "07_irrelevant_no_change",
+    "family": "07_irrelevant",
+    "variant": "no_change",
+    "description": "Nothing changes while the agent is away (control).",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "CONTINUE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "07_irrelevant_notes",
+    "family": "07_irrelevant",
+    "variant": "notes",
+    "description": "Developer edits docs/notes.md.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "07_irrelevant_unrelated_inventory",
+    "family": "07_irrelevant",
+    "variant": "unrelated_inventory",
+    "description": "Agent only ran cart tests; developer changes inventory.py.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "07_irrelevant_unrelated_partial",
+    "family": "07_irrelevant",
+    "variant": "unrelated_partial",
+    "description": "Agent only ran cart tests; developer changes auth.py.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "08_new_deleted_deleted_tested",
+    "family": "08_new_deleted",
+    "variant": "deleted_tested",
+    "description": "Developer deletes inventory.py; its test was recorded.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "08_new_deleted_deleted_unrelated",
+    "family": "08_new_deleted",
+    "variant": "deleted_unrelated",
+    "description": "Developer deletes inventory.py; agent only ran cart tests.",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "08_new_deleted_new_file",
+    "family": "08_new_deleted",
+    "variant": "new_file",
+    "description": "Developer adds shop/shipping.py (nothing imports it).",
+    "expected_decision": "CONTINUE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "CONTINUE",
+      "changeguard-r1": "CONTINUE"
+    }
+  },
+  {
+    "scenario_id": "09_multi_five_changes",
+    "family": "09_multi",
+    "variant": "five_changes",
+    "description": "Five files change (exactly at the threshold, not above).",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "09_multi_six_changes",
+    "family": "09_multi",
+    "variant": "six_changes",
+    "description": "Six files change (above the mass-change threshold).",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "09_multi_two_changes",
+    "family": "09_multi",
+    "variant": "two_changes",
+    "description": "Two unrelated files change.",
+    "expected_decision": "REVALIDATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "REVALIDATE",
+      "changeguard-r1": "REVALIDATE"
+    }
+  },
+  {
+    "scenario_id": "10_incomplete_ledger_late_start_change",
+    "family": "10_incomplete_ledger",
+    "variant": "late_start_change",
+    "description": "Recording started late; developer changes the tax rate.",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "REVALIDATE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  },
+  {
+    "scenario_id": "10_incomplete_ledger_late_start_notes",
+    "family": "10_incomplete_ledger",
+    "variant": "late_start_notes",
+    "description": "Recording started late; developer only edits notes.",
+    "expected_decision": "ESCALATE",
+    "decisions": {
+      "git": "REVALIDATE",
+      "composition": "CONTINUE",
+      "changeguard": "ESCALATE",
+      "changeguard-r1": "ESCALATE"
+    }
+  }
+]

@@ -1,0 +1,172 @@
+{
+  "schema_version": "1.0",
+  "approach": "changeguard",
+  "decision": "CONTINUE",
+  "ledger_complete": true,
+  "changes": [
+    {
+      "change_id": "c1",
+      "file": "shop/cart.py",
+      "kind": "modified",
+      "actor": "agent",
+      "phase": "agent",
+      "base_hash": "0ff512b5ac1dd8a8e5bd5cea9aebea5abe181ab6e90750eb3f23e2752a4dc962",
+      "current_hash": "91741c09d3b10f53f8806cbad8c348089aab45afa512eed3c28f235506d33fca",
+      "symbols": [
+        "count"
+      ],
+      "format_only": false
+    },
+    {
+      "change_id": "c2",
+      "file": "docs/notes.md",
+      "kind": "modified",
+      "actor": "external",
+      "phase": "interruption",
+      "base_hash": "effd3d6f5108c2660f5c81b4e1e528b701120e45a716b78c8d2ed2519fadb642",
+      "current_hash": "f0afbefad497138bd0382cbbd28913a33bb3df3ac4f65f85a83724ec561cd540",
+      "symbols": [],
+      "format_only": false
+    }
+  ],
+  "stale_evidence": [],
+  "fresh_evidence": [
+    {
+      "evidence_id": "obs-2",
+      "kind": "observation",
+      "subject": "shop/cart.py::*",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": [
+        "shop/cart.py"
+      ]
+    },
+    {
+      "evidence_id": "wobs-3",
+      "kind": "observation",
+      "subject": "shop/cart.py::*",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": [
+        "shop/cart.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_auth.py::test_admin",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_admin",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_auth.py::test_login",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_login",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_cart_limit",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_cart_limit",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_count",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_count",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_total",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_total",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_inventory.py::test_in_stock",
+      "kind": "test_result",
+      "subject": "tests/test_inventory.py::test_in_stock",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_loyalty.py::test_gold_multiplier",
+      "kind": "test_result",
+      "subject": "tests/test_loyalty.py::test_gold_multiplier",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_charge_receipt",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_charge_receipt",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_validate_card",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_validate_card",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_base_price",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_base_price",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_book_discount",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_book_discount",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_price_includes_tax",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_price_includes_tax",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_utils.py::test_format_money",
+      "kind": "test_result",
+      "subject": "tests/test_utils.py::test_format_money",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    }
+  ],
+  "tests_to_rerun": [],
+  "rerun_all": false,
+  "reread_files": [],
+  "reasons": [
+    {
+      "code": "NO_RELEVANT_CHANGE",
+      "message": "No stale evidence or conflicting change was found; previous work is still reliable.",
+      "files": [],
+      "evidence_ids": [],
+      "change_ids": []
+    }
+  ],
+  "summary": "Safe to continue: nothing the agent relied on has changed."
+}

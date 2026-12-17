@@ -1,0 +1,41 @@
+{
+  "properties": {
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "expected_decision": {
+      "title": "Expected Decision",
+      "type": "string"
+    },
+    "decisions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Decisions",
+      "type": "object"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "family",
+    "variant",
+    "description",
+    "expected_decision",
+    "decisions"
+  ],
+  "title": "ScenarioSummary",
+  "type": "object"
+}

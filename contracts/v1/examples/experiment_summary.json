@@ -1,0 +1,400 @@
+{
+  "schema_version": "1.0",
+  "scenario_count": 41,
+  "repeats": 3,
+  "approaches": [
+    {
+      "approach": "git",
+      "scenarios": 41,
+      "correct": 26,
+      "wrong_continue": 3,
+      "wrong_continue_denominator": 32,
+      "under_cautious": 6,
+      "over_cautious": 9,
+      "over_cautious_denominator": 33,
+      "missed_stale_tests": 6,
+      "stale_tests_total": 67,
+      "test_recall": 0.9104,
+      "tests_rerun_total": 379,
+      "tests_full_suite_total": 509,
+      "rerun_seconds_total": 11.018,
+      "full_suite_seconds_total": 13.649,
+      "overwrites": 0,
+      "overwrite_denominator": 3,
+      "attribution_correct": 0,
+      "attribution_total": 0,
+      "obs_precision": null,
+      "obs_recall": 0.0,
+      "obs_tp": 0,
+      "obs_fp": 0,
+      "obs_fn": 8,
+      "explanation_ok": null,
+      "explanation_total": null,
+      "decide_seconds_median": 0.00428,
+      "nondeterministic": 0
+    },
+    {
+      "approach": "composition",
+      "scenarios": 41,
+      "correct": 28,
+      "wrong_continue": 8,
+      "wrong_continue_denominator": 32,
+      "under_cautious": 10,
+      "over_cautious": 3,
+      "over_cautious_denominator": 33,
+      "missed_stale_tests": 11,
+      "stale_tests_total": 67,
+      "test_recall": 0.8358,
+      "tests_rerun_total": 53,
+      "tests_full_suite_total": 509,
+      "rerun_seconds_total": 6.189,
+      "full_suite_seconds_total": 13.649,
+      "overwrites": 0,
+      "overwrite_denominator": 3,
+      "attribution_correct": 0,
+      "attribution_total": 0,
+      "obs_precision": 0.625,
+      "obs_recall": 0.625,
+      "obs_tp": 5,
+      "obs_fp": 3,
+      "obs_fn": 3,
+      "explanation_ok": null,
+      "explanation_total": null,
+      "decide_seconds_median": 0.33836,
+      "nondeterministic": 0
+    },
+    {
+      "approach": "changeguard",
+      "scenarios": 41,
+      "correct": 39,
+      "wrong_continue": 1,
+      "wrong_continue_denominator": 32,
+      "under_cautious": 2,
+      "over_cautious": 0,
+      "over_cautious_denominator": 33,
+      "missed_stale_tests": 1,
+      "stale_tests_total": 67,
+      "test_recall": 0.9851,
+      "tests_rerun_total": 104,
+      "tests_full_suite_total": 509,
+      "rerun_seconds_total": 7.383,
+      "full_suite_seconds_total": 13.649,
+      "overwrites": 0,
+      "overwrite_denominator": 3,
+      "attribution_correct": 44,
+      "attribution_total": 48,
+      "obs_precision": 0.8889,
+      "obs_recall": 1.0,
+      "obs_tp": 8,
+      "obs_fp": 1,
+      "obs_fn": 0,
+      "explanation_ok": 37,
+      "explanation_total": 41,
+      "decide_seconds_median": 0.00657,
+      "nondeterministic": 0
+    },
+    {
+      "approach": "changeguard-r1",
+      "scenarios": 41,
+      "correct": 38,
+      "wrong_continue": 1,
+      "wrong_continue_denominator": 32,
+      "under_cautious": 2,
+      "over_cautious": 1,
+      "over_cautious_denominator": 33,
+      "missed_stale_tests": 1,
+      "stale_tests_total": 67,
+      "test_recall": 0.9851,
+      "tests_rerun_total": 104,
+      "tests_full_suite_total": 509,
+      "rerun_seconds_total": 8.083,
+      "full_suite_seconds_total": 13.649,
+      "overwrites": 0,
+      "overwrite_denominator": 3,
+      "attribution_correct": 44,
+      "attribution_total": 48,
+      "obs_precision": 0.6667,
+      "obs_recall": 1.0,
+      "obs_tp": 8,
+      "obs_fp": 4,
+      "obs_fn": 0,
+      "explanation_ok": 33,
+      "explanation_total": 41,
+      "decide_seconds_median": 0.00669,
+      "nondeterministic": 0
+    }
+  ],
+  "families": [
+    {
+      "family": "01_read_changed",
+      "scenarios": 8,
+      "per_approach": {
+        "git": {
+          "correct": 7,
+          "wrong_continue": 0,
+          "scenarios": 8
+        },
+        "composition": {
+          "correct": 7,
+          "wrong_continue": 0,
+          "scenarios": 8
+        },
+        "changeguard": {
+          "correct": 8,
+          "wrong_continue": 0,
+          "scenarios": 8
+        },
+        "changeguard-r1": {
+          "correct": 7,
+          "wrong_continue": 0,
+          "scenarios": 8
+        }
+      }
+    },
+    {
+      "family": "02_untested_edit",
+      "scenarios": 3,
+      "per_approach": {
+        "git": {
+          "correct": 2,
+          "wrong_continue": 1,
+          "scenarios": 3
+        },
+        "composition": {
+          "correct": 1,
+          "wrong_continue": 2,
+          "scenarios": 3
+        },
+        "changeguard": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard-r1": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        }
+      }
+    },
+    {
+      "family": "03_test_dep_changed",
+      "scenarios": 8,
+      "per_approach": {
+        "git": {
+          "correct": 8,
+          "wrong_continue": 0,
+          "scenarios": 8
+        },
+        "composition": {
+          "correct": 6,
+          "wrong_continue": 2,
+          "scenarios": 8
+        },
+        "changeguard": {
+          "correct": 7,
+          "wrong_continue": 1,
+          "scenarios": 8
+        },
+        "changeguard-r1": {
+          "correct": 7,
+          "wrong_continue": 1,
+          "scenarios": 8
+        }
+      }
+    },
+    {
+      "family": "04_overlap",
+      "scenarios": 4,
+      "per_approach": {
+        "git": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 4
+        },
+        "composition": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 4
+        },
+        "changeguard": {
+          "correct": 4,
+          "wrong_continue": 0,
+          "scenarios": 4
+        },
+        "changeguard-r1": {
+          "correct": 4,
+          "wrong_continue": 0,
+          "scenarios": 4
+        }
+      }
+    },
+    {
+      "family": "05_revert_dup",
+      "scenarios": 3,
+      "per_approach": {
+        "git": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "composition": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard-r1": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        }
+      }
+    },
+    {
+      "family": "06_unobserved",
+      "scenarios": 2,
+      "per_approach": {
+        "git": {
+          "correct": 0,
+          "wrong_continue": 2,
+          "scenarios": 2
+        },
+        "composition": {
+          "correct": 0,
+          "wrong_continue": 2,
+          "scenarios": 2
+        },
+        "changeguard": {
+          "correct": 1,
+          "wrong_continue": 0,
+          "scenarios": 2
+        },
+        "changeguard-r1": {
+          "correct": 1,
+          "wrong_continue": 0,
+          "scenarios": 2
+        }
+      }
+    },
+    {
+      "family": "07_irrelevant",
+      "scenarios": 5,
+      "per_approach": {
+        "git": {
+          "correct": 1,
+          "wrong_continue": 0,
+          "scenarios": 5
+        },
+        "composition": {
+          "correct": 5,
+          "wrong_continue": 0,
+          "scenarios": 5
+        },
+        "changeguard": {
+          "correct": 5,
+          "wrong_continue": 0,
+          "scenarios": 5
+        },
+        "changeguard-r1": {
+          "correct": 5,
+          "wrong_continue": 0,
+          "scenarios": 5
+        }
+      }
+    },
+    {
+      "family": "08_new_deleted",
+      "scenarios": 3,
+      "per_approach": {
+        "git": {
+          "correct": 1,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "composition": {
+          "correct": 2,
+          "wrong_continue": 1,
+          "scenarios": 3
+        },
+        "changeguard": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard-r1": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        }
+      }
+    },
+    {
+      "family": "09_multi",
+      "scenarios": 3,
+      "per_approach": {
+        "git": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "composition": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        },
+        "changeguard-r1": {
+          "correct": 3,
+          "wrong_continue": 0,
+          "scenarios": 3
+        }
+      }
+    },
+    {
+      "family": "10_incomplete_ledger",
+      "scenarios": 2,
+      "per_approach": {
+        "git": {
+          "correct": 0,
+          "wrong_continue": 0,
+          "scenarios": 2
+        },
+        "composition": {
+          "correct": 0,
+          "wrong_continue": 1,
+          "scenarios": 2
+        },
+        "changeguard": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 2
+        },
+        "changeguard-r1": {
+          "correct": 2,
+          "wrong_continue": 0,
+          "scenarios": 2
+        }
+      }
+    }
+  ],
+  "recording_overhead": {
+    "coverage_test_run_seconds_mean": 0.404,
+    "plain_test_run_seconds_mean": 0.333,
+    "decide_seconds_median": 0.00657
+  },
+  "notes": [
+    "Scenarios and the oracle are authored by the project team: results measure consistency with the controlled scenario semantics, not real-world truth.",
+    "Counts and denominators are shown; zero errors in a small experiment is not proof of safety.",
+    "Plain test-run time is the full toy suite without coverage; the coverage run time is measured while recording.",
+    "Observation precision/recall use explicit reads only; approaches without observation tracking report none."
+  ]
+}

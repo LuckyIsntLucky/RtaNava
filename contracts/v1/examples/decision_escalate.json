@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "approach": "changeguard",
+  "decision": "ESCALATE",
+  "ledger_complete": true,
+  "changes": [
+    {
+      "change_id": "c1",
+      "file": "shop/pricing.py",
+      "kind": "modified",
+      "actor": "agent",
+      "phase": "agent",
+      "base_hash": "f408341ccbec0db3a58b8cb6ea0cbc0a7493663b6c1697939a0665aadd57adb2",
+      "current_hash": "efc1623fccbe1acc34f394a2ad47049b5b7ad2f7609a6add4d78767b63517aba",
+      "symbols": [
+        "discount"
+      ],
+      "format_only": false
+    },
+    {
+      "change_id": "c2",
+      "file": "shop/pricing.py",
+      "kind": "modified",
+      "actor": "external",
+      "phase": "interruption",
+      "base_hash": "efc1623fccbe1acc34f394a2ad47049b5b7ad2f7609a6add4d78767b63517aba",
+      "current_hash": "eaf77c0be6dbc9f352772d6b72ec25d7fbd25c5db2d1ff0bb10b4f9732a81dc5",
+      "symbols": [
+        "discount"
+      ],
+      "format_only": false
+    }
+  ],
+  "stale_evidence": [
+    {
+      "evidence_id": "obs-2",
+      "kind": "observation",
+      "subject": "shop/pricing.py::*",
+      "status": "stale",
+      "reason_codes": [
+        "OBS_SYMBOL_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "wobs-3",
+      "kind": "observation",
+      "subject": "shop/pricing.py::*",
+      "status": "stale",
+      "reason_codes": [
+        "OBS_SYMBOL_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_total",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_total",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_base_price",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_base_price",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_book_discount",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_book_discount",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    },
+    {
+      "evidence_id": "test-tests/test_pricing.py::test_price_includes_tax",
+      "kind": "test_result",
+      "subject": "tests/test_pricing.py::test_price_includes_tax",
+      "status": "stale",
+      "reason_codes": [
+        "TEST_DEP_CHANGED"
+      ],
+      "files": [
+        "shop/pricing.py"
+      ]
+    }
+  ],
+  "fresh_evidence": [
+    {
+      "evidence_id": "test-tests/test_auth.py::test_admin",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_admin",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_auth.py::test_login",
+      "kind": "test_result",
+      "subject": "tests/test_auth.py::test_login",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_cart_limit",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_cart_limit",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_cart.py::test_count",
+      "kind": "test_result",
+      "subject": "tests/test_cart.py::test_count",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_inventory.py::test_in_stock",
+      "kind": "test_result",
+      "subject": "tests/test_inventory.py::test_in_stock",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_loyalty.py::test_gold_multiplier",
+      "kind": "test_result",
+      "subject": "tests/test_loyalty.py::test_gold_multiplier",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_charge_receipt",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_charge_receipt",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_payment.py::test_validate_card",
+      "kind": "test_result",
+      "subject": "tests/test_payment.py::test_validate_card",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    },
+    {
+      "evidence_id": "test-tests/test_utils.py::test_format_money",
+      "kind": "test_result",
+      "subject": "tests/test_utils.py::test_format_money",
+      "status": "fresh",
+      "reason_codes": [],
+      "files": []
+    }
+  ],
+  "tests_to_rerun": [
+    "tests/test_cart.py::test_total",
+    "tests/test_pricing.py::test_base_price",
+    "tests/test_pricing.py::test_book_discount",
+    "tests/test_pricing.py::test_price_includes_tax"
+  ],
+  "rerun_all": false,
+  "reread_files": [
+    "shop/pricing.py"
+  ],
+  "reasons": [
+    {
+      "code": "EDIT_OVERLAP",
+      "message": "shop/pricing.py was changed externally in discount, which the agent also edited.",
+      "files": [
+        "shop/pricing.py"
+      ],
+      "evidence_ids": [],
+      "change_ids": [
+        "c2"
+      ]
+    },
+    {
+      "code": "OBS_SYMBOL_CHANGED",
+      "message": "Observation shop/pricing.py::* is stale: shop/pricing.py changed externally (symbols: discount).",
+      "files": [
+        "shop/pricing.py"
+      ],
+      "evidence_ids": [
+        "obs-2"
+      ],
+      "change_ids": [
+        "c2"
+      ]
+    },
+    {
+      "code": "OBS_SYMBOL_CHANGED",
+      "message": "Observation shop/pricing.py::* is stale: shop/pricing.py changed externally (symbols: discount).",
+      "files": [
+        "shop/pricing.py"
+      ],
+      "evidence_ids": [
+        "wobs-3"
+      ],
+      "change_ids": [
+        "c2"
+      ]
+    },
+    {
+      "code": "TEST_DEP_CHANGED",
+      "message": "4 recorded test result(s) were executed against files that changed outside the agent's recorded work (shop/pricing.py): tests/test_cart.py::test_total, tests/test_pricing.py::test_base_price, tests/test_pricing.py::test_book_discount, tests/test_pricing.py::test_price_includes_tax.",
+      "files": [
+        "shop/pricing.py"
+      ],
+      "evidence_ids": [
+        "test-tests/test_cart.py::test_total",
+        "test-tests/test_pricing.py::test_base_price",
+        "test-tests/test_pricing.py::test_book_discount",
+        "test-tests/test_pricing.py::test_price_includes_tax"
+      ],
+      "change_ids": [
+        "c2"
+      ]
+    }
+  ],
+  "summary": "Ask a human: EDIT_OVERLAP."
+}

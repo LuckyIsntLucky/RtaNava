@@ -1,0 +1,208 @@
+{
+  "$defs": {
+    "TruthChange": {
+      "properties": {
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "added",
+            "modified",
+            "deleted"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "actor": {
+          "enum": [
+            "agent",
+            "external",
+            "unknown"
+          ],
+          "title": "Actor",
+          "type": "string"
+        },
+        "format_only": {
+          "default": false,
+          "title": "Format Only",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "file",
+        "kind",
+        "actor"
+      ],
+      "title": "TruthChange",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "scenario_id": {
+      "title": "Scenario Id",
+      "type": "string"
+    },
+    "family": {
+      "title": "Family",
+      "type": "string"
+    },
+    "variant": {
+      "title": "Variant",
+      "type": "string"
+    },
+    "late_start": {
+      "title": "Late Start",
+      "type": "boolean"
+    },
+    "unobserved_agent_activity": {
+      "title": "Unobserved Agent Activity",
+      "type": "boolean"
+    },
+    "interruption_changes": {
+      "items": {
+        "$ref": "#/$defs/TruthChange"
+      },
+      "title": "Interruption Changes",
+      "type": "array"
+    },
+    "agent_edited_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Agent Edited Files",
+      "type": "array"
+    },
+    "overlap_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Overlap Files",
+      "type": "array"
+    },
+    "disjoint_external_on_agent_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Disjoint External On Agent Files",
+      "type": "array"
+    },
+    "semantic_external_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Semantic External Files",
+      "type": "array"
+    },
+    "mass_change": {
+      "default": false,
+      "title": "Mass Change",
+      "type": "boolean"
+    },
+    "reverted_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reverted Files",
+      "type": "array"
+    },
+    "reread_needed_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Reread Needed Files",
+      "type": "array"
+    },
+    "untested_edit_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Untested Edit Files",
+      "type": "array"
+    },
+    "recorded_tests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Recorded Tests",
+      "type": "array"
+    },
+    "stale_tests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Stale Tests",
+      "type": "array"
+    },
+    "all_observations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "All Observations",
+      "type": "array"
+    },
+    "stale_observations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Stale Observations",
+      "type": "array"
+    },
+    "resume_write_files": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Resume Write Files",
+      "type": "array"
+    },
+    "expected_decision": {
+      "title": "Expected Decision",
+      "type": "string"
+    },
+    "expected_reason_codes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Expected Reason Codes",
+      "type": "array"
+    },
+    "full_suite_seconds": {
+      "title": "Full Suite Seconds",
+      "type": "number"
+    },
+    "full_suite_count": {
+      "title": "Full Suite Count",
+      "type": "integer"
+    },
+    "flaky": {
+      "default": false,
+      "title": "Flaky",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "scenario_id",
+    "family",
+    "variant",
+    "late_start",
+    "unobserved_agent_activity",
+    "interruption_changes",
+    "agent_edited_files",
+    "overlap_files",
+    "reverted_files",
+    "reread_needed_files",
+    "untested_edit_files",
+    "recorded_tests",
+    "stale_tests",
+    "all_observations",
+    "stale_observations",
+    "resume_write_files",
+    "expected_decision",
+    "expected_reason_codes",
+    "full_suite_seconds",
+    "full_suite_count"
+  ],
+  "title": "Truth",
+  "type": "object"
+}
