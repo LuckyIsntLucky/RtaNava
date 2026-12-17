@@ -129,8 +129,14 @@ def explain(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run
 try:  # pragma: no cover - trivial wiring
     from experiments.cli import app as experiments_app
     app.add_typer(experiments_app, name="experiments")
-except ImportError:
-    pass
+except Exception as exc:                        # missing OR broken (Developer 2's code may be unfinished)
+    _why = f"{type(exc).__name__}: {exc}"
+
+    @app.command("experiments")
+    def _experiments_unavailable() -> None:
+        """(unavailable) experiments package could not be imported."""
+        typer.echo(f"experiments commands are unavailable: {_why}")
+        raise typer.Exit(1)
 
 if __name__ == "__main__":
     app()
