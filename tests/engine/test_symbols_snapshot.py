@@ -1,5 +1,5 @@
-from changeguard.snapshot import diff_snapshots, normalise_bytes, take_snapshot
-from changeguard.symbols import ast_hash, changed_symbols
+from rtanava.snapshot import diff_snapshots, normalise_bytes, take_snapshot
+from rtanava.symbols import ast_hash, changed_symbols
 
 
 def test_format_and_docstring_changes_are_not_symbol_changes():

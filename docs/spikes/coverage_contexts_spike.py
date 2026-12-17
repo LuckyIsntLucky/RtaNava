@@ -7,7 +7,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from changeguard.testdeps import run_pytest
+from rtanava.testdeps import run_pytest
 
 toy = Path(__file__).resolve().parents[2] / "experiments" / "toy_repo"
 work = Path(tempfile.mkdtemp()) / "repo"

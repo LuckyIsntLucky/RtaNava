@@ -13,8 +13,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from changeguard.models import RecoveryInput
-from changeguard.recorder import Recorder
+from rtanava.models import RecoveryInput
+from rtanava.recorder import Recorder
 from experiments.baselines import APPROACHES, get_approach
 from experiments.generator.build import SCENARIO_DIR
 from experiments.generator.play import apply_agent_step, apply_external_step, split_prefix

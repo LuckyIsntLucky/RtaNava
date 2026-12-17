@@ -1,7 +1,7 @@
 """SHARED CONTRACT (v1): the two interfaces that let Dev 1 and Dev 2 work in parallel.
 
 * Recoverer      - anything that turns a RecoveryInput into a Decision.
-                   Dev 1 implements ChangeGuard; Dev 2 implements Baselines A and B.
+                   Dev 1 implements RtaNava; Dev 2 implements Baselines A and B.
 * LedgerReader   - the small read-only view of the ledger the baselines may use.
                    Dev 1 implements it on SQLite; Dev 2 tests with a fake.
 * RecorderLike   - what a (scripted or real) agent calls while it works.

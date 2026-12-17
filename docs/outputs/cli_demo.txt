@@ -1,16 +1,16 @@
-> changeguard start
+> rtanava start
 started run run-40d3248c  (21 files, ledger: .changeguard/ledger.db)
-> changeguard record read shop/config.py
+> rtanava record read shop/config.py
 recorded read of shop/config.py
-> changeguard record read shop/pricing.py --symbol price
+> rtanava record read shop/pricing.py --symbol price
 recorded read of shop/pricing.py (symbols: price)
-> changeguard record test
+> rtanava record test
 recorded 13 test results (13 passed)
 > (agent edits shop/cart.py: count() now returns len(list(cart)))
-> changeguard record edit shop/cart.py
+> rtanava record edit shop/cart.py
 recorded edit of shop/cart.py
 > (developer edits shop/config.py while the agent is away: tax 0.10 -> 0.12)
-> changeguard decide
+> rtanava decide
 DECISION: REVALIDATE
 Revalidate first: 1 file(s) to re-read, 4 test(s) to re-run.
 

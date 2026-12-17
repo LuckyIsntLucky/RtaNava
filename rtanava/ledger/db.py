@@ -8,7 +8,7 @@ snapshots     named file-hash manifests (the "base" snapshot is taken at START)
 blobs         content of python files, keyed by hash (so we can compare symbols later)
 test_results  outcome of every test in every recorded test run
 test_deps     which files each test executed (from coverage contexts)
-decisions     every decision ChangeGuard made (JSON)
+decisions     every decision RtaNava made (JSON)
 """
 from __future__ import annotations
 

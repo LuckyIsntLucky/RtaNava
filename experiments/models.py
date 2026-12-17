@@ -11,7 +11,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from changeguard.models import Decision, TimelineEvent
+from rtanava.models import Decision, TimelineEvent
 
 
 class AgentStep(BaseModel):

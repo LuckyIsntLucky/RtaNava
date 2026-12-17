@@ -96,7 +96,7 @@ def run_pytest(repo, tests: Optional[list[str]] = None, coverage: bool = True,
     cov_file = work / ".coverage"
     if cov_file.exists():
         cov_file.unlink()
-    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "changeguard.pytest_plugin",
+    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "rtanava.pytest_plugin",
            "-p", "no:cacheprovider"]
     if coverage:
         rc = work / "coveragerc"

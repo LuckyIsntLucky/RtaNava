@@ -1,4 +1,4 @@
-# Eco AI – ChangeGuard: Developer 2 Guide
+# Eco AI – RtaNava: Developer 2 Guide
 ## Experiments, Baselines, Report and Frontend — implementation manual for beginners
 
 Read the **Master Project Guide** first. You own everything under `experiments/`, `frontend/`, `tests/experiments/`, plus README/demo in Week 6.
@@ -8,7 +8,7 @@ Read the **Master Project Guide** first. You own everything under `experiments/`
 ## 0. What you own, need, give
 | You own | You need from Developer 1 | You give Developer 1 |
 |---|---|---|
-| `experiments/*`, `frontend/*`, `tests/experiments/` | `Recoverer.decide()` (real engine, from Week 2–4), `Recorder`, `changeguard/pytest_plugin.py`, `Decision` model | `report/*.json` (for the API), scenarios that expose engine bugs |
+| `experiments/*`, `frontend/*`, `tests/experiments/` | `Recoverer.decide()` (real engine, from Week 2–4), `Recorder`, `rtanava/pytest_plugin.py`, `Decision` model | `report/*.json` (for the API), scenarios that expose engine bugs |
 Until the engine exists you use `MockRecoverer` (§9) — you are never blocked.
 
 ## 1. Install (Windows 10)
@@ -23,7 +23,7 @@ Check everything: `python -m pytest tests -q` and `cd frontend; npm install; npm
 * **Truth (`truth.json`):** facts about the scenario produced by the generator, **never visible to approaches**.
 * **Oracle:** fixed rules that turn truth into the *expected decision* and expected reason codes.
 * **Mutation catalogue:** a fixed list of edits to the toy repo, each declaring what it really changes and which tests it semantically affects.
-* **Baselines:** A = git only; B = git + hash checks + pytest-testmon; C = ChangeGuard.
+* **Baselines:** A = git only; B = git + hash checks + pytest-testmon; C = RtaNava.
 * **Checkpoint commit:** a git commit made at the moment of interruption so git-based baselines have something to diff against.
 
 ---
@@ -216,7 +216,7 @@ tests/test_utils.py .
 
 ============================== 13 passed in 0.03s ==============================
 ```
-*Note:* the toy repo must not import anything from `changeguard`.
+*Note:* the toy repo must not import anything from `rtanava`.
 
 ## 4. Step 2 (Week 1) — models and helpers
 `experiments/models.py` defines `Scenario`, `Truth`, `ApproachResult`, `Outcome`, `ScenarioSummary`, `ScenarioDetail`, `ExperimentSummary` (part of contract v1: changes need D1's agreement because the API serves them).
@@ -236,7 +236,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from changeguard.models import Decision, TimelineEvent
+from rtanava.models import Decision, TimelineEvent
 
 
 class AgentStep(BaseModel):
@@ -455,7 +455,7 @@ def run_suite(repo, tests: Optional[list[str]] = None, timeout: int = 600) -> tu
     """Run pytest; return ({node id: outcome}, seconds)."""
     fd, out = tempfile.mkstemp(suffix=".json")
     os.close(fd)
-    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "changeguard.pytest_plugin",
+    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "rtanava.pytest_plugin",
            "-p", "no:cacheprovider"] + list(tests or [])
     e = env()
     e["CHANGEGUARD_OUTCOMES"] = out
@@ -901,7 +901,7 @@ def apply_external_step(repo: Path, step: ExternalStep, base_repo: Path) -> None
     elif step.op == "restore":                       # put the file back to its BASE content
         write_text(target, read_text(base_repo / step.path))
 ```
-Design rule: scenarios that are *irrelevant for attribution* (family 7, partial test runs) are included on purpose so the experiment is not built only from cases that favour ChangeGuard.
+Design rule: scenarios that are *irrelevant for attribution* (family 7, partial test runs) are included on purpose so the experiment is not built only from cases that favour RtaNava.
 
 ## 6. Step 4 (Week 2) — ground truth and the oracle
 `truth.py` replays a scenario three ways (BASE, EXPECTED = recorded steps only, FINAL = + silent writes + external edits), compares file contents, runs the full suite at the start and the end **twice** (flakiness check), and computes stale tests = (tests the agent recorded) ∩ (tests declared affected by the semantic external edits). Observations are stale when the changed symbols intersect the symbols the agent relied on.
@@ -1051,7 +1051,7 @@ SAFETY SEMANTICS (what a careful human would want). It is not discovered real-wo
 """
 from __future__ import annotations
 
-from changeguard.constants import MASS_CHANGE_THRESHOLD
+from rtanava.constants import MASS_CHANGE_THRESHOLD
 from experiments.models import Truth
 
 INFORMATIONAL = {"FORMAT_ONLY", "NEW_OR_DELETED_FILE"}
@@ -1118,7 +1118,7 @@ def explanation_failures(t: Truth, reason_codes: list[str]) -> list[str]:
 **`experiments/generator/build.py`**
 
 ```python
-"""`changeguard experiments generate`: writes experiments/scenarios/<id>/{scenario.json,truth.json}."""
+"""`rtanava experiments generate`: writes experiments/scenarios/<id>/{scenario.json,truth.json}."""
 from __future__ import annotations
 
 import json
@@ -1142,7 +1142,7 @@ def generate(out_dir: Path = SCENARIO_DIR, only: str | None = None) -> list[str]
         ids.append(sc.scenario_id)
     return ids
 ```
-Generate: `changeguard experiments generate` → `experiments/scenarios/<id>/{scenario.json,truth.json}`. Takes ≈ 1 minute on the reference machine for 41 scenarios (it runs real test suites).
+Generate: `rtanava experiments generate` → `experiments/scenarios/<id>/{scenario.json,truth.json}`. Takes ≈ 1 minute on the reference machine for 41 scenarios (it runs real test suites).
 **Checks:** `truth.json` has `"flaky": false` for all (a flaky scenario must be fixed or excluded); the oracle's expected decision matches your hand reasoning for the first scenario: read `config.py` + tax rate change → REVALIDATE with `TEST_DEP_CHANGED` and an observation reason.
 
 ## 7. Step 5 (Week 2–3) — baselines
@@ -1157,7 +1157,7 @@ Generate: `changeguard experiments generate` → `experiments/scenarios/<id>/{sc
 """
 from __future__ import annotations
 
-from changeguard.models import Decision, RecoveryInput, Reason
+from rtanava.models import Decision, RecoveryInput, Reason
 from experiments.suite import git_changed_between, git_status_changes
 
 
@@ -1197,8 +1197,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from changeguard.ledger.db import Ledger
-from changeguard.models import Decision, RecoveryInput
+from rtanava.ledger.db import Ledger
+from rtanava.models import Decision, RecoveryInput
 from experiments.suite import git_status_changes, testmon_select
 
 
@@ -1243,7 +1243,7 @@ from experiments.baselines.git_baseline import GitBaseline
 
 
 def get_approach(name: str):
-    from changeguard.engine import ChangeGuardRecoverer
+    from rtanava.engine import ChangeGuardRecoverer
     if name == "git":
         return GitBaseline()
     if name == "composition":
@@ -1283,8 +1283,8 @@ import time
 from pathlib import Path
 from typing import Optional
 
-from changeguard.models import RecoveryInput
-from changeguard.recorder import Recorder
+from rtanava.models import RecoveryInput
+from rtanava.recorder import Recorder
 from experiments.baselines import APPROACHES, get_approach
 from experiments.generator.build import SCENARIO_DIR
 from experiments.generator.play import apply_agent_step, apply_external_step, split_prefix
@@ -1394,7 +1394,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from changeguard.models import Decision, RecoveryInput
+from rtanava.models import Decision, RecoveryInput
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "contracts" / "v1" / "examples"
 
@@ -1421,7 +1421,7 @@ from __future__ import annotations
 from statistics import median
 from typing import Optional
 
-from changeguard.constants import DECISION_RANK
+from rtanava.constants import DECISION_RANK
 from experiments import oracle
 from experiments.models import (ApproachResult, ApproachSummary, ExperimentSummary, FamilyRow, Outcome, Truth)
 
@@ -1540,7 +1540,7 @@ import html
 import json
 from pathlib import Path
 
-from changeguard.models import Decision, TimelineEvent
+from rtanava.models import Decision, TimelineEvent
 from experiments import metrics
 from experiments.baselines import APPROACHES
 from experiments.generator.build import SCENARIO_DIR
@@ -1618,9 +1618,9 @@ def write_html(out: Path, summary, index) -> None:
         f"<tr><td>{e(s['scenario_id'])}</td><td>{s['expected_decision']}</td>" +
         "".join(f"<td>{s['decisions'].get(n, '')}</td>" for n in names) + "</tr>" for s in index)
     notes = "".join(f"<li>{e(n)}</li>" for n in summary.notes)
-    (out / "report.html").write_text(f"""<!doctype html><meta charset="utf-8"><title>ChangeGuard results</title>
+    (out / "report.html").write_text(f"""<!doctype html><meta charset="utf-8"><title>RtaNava results</title>
 <style>body{{font:15px system-ui;margin:2rem;max-width:1100px}}table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:4px 8px}}</style>
-<h1>ChangeGuard experiment results</h1><p>{summary.scenario_count} scenarios, {summary.repeats} repeats.</p>
+<h1>RtaNava experiment results</h1><p>{summary.scenario_count} scenarios, {summary.repeats} repeats.</p>
 <table><tr><th>approach</th><th>correct</th><th>wrong CONTINUE</th><th>over-cautious</th><th>missed stale tests</th><th>tests rerun / full-suite</th><th>overwrites</th></tr>{rows}</table>
 <h2>Scenarios</h2><table><tr><th>scenario</th><th>oracle</th>{''.join(f'<th>{e(n)}</th>' for n in names)}</tr>{srows}</table>
 <h2>Notes</h2><ul>{notes}</ul>""", encoding="utf-8")
@@ -1628,7 +1628,7 @@ def write_html(out: Path, summary, index) -> None:
 **`experiments/cli.py`**
 
 ```python
-"""`changeguard experiments ...` sub-commands (Developer 2)."""
+"""`rtanava experiments ...` sub-commands (Developer 2)."""
 from __future__ import annotations
 
 from typing import Optional
@@ -1661,7 +1661,7 @@ def run(approach: str = typer.Option("all", help="git | composition | changeguar
     if only:
         ids = [i for i in ids if only in i]
     if not ids:
-        raise typer.Exit("no scenarios found - run `changeguard experiments generate` first")
+        raise typer.Exit("no scenarios found - run `rtanava experiments generate` first")
     for a in (APPROACHES if approach == "all" else [approach]):
         run_approach(a, ids, repeats)
 
@@ -1675,9 +1675,9 @@ def report(repeats: int = typer.Option(3)):
 ```
 Run the whole pipeline:
 ```powershell
-changeguard experiments generate
-changeguard experiments run --approach all --repeats 3      # about 3 minutes on the reference machine
-changeguard experiments report
+rtanava experiments generate
+rtanava experiments run --approach all --repeats 3      # about 3 minutes on the reference machine
+rtanava experiments report
 ```
 Reference results (Linux, 41 scenarios) — *our* scenarios, *our* oracle:
 | approach | matches oracle | wrong CONTINUE | unnecessary caution | missed stale tests | tests rerun / full-suite total | overwrites | attribution | explanations ok |
@@ -1733,7 +1733,7 @@ Recording overhead (changeguard): {'coverage_test_run_seconds_mean': 0.404, 'pla
 | 10_incomplete_ledger_late_start_change | ESCALATE | REVALIDATE | REVALIDATE | ESCALATE | ESCALATE |
 | 10_incomplete_ledger_late_start_notes | ESCALATE | REVALIDATE | CONTINUE | ESCALATE | ESCALATE |
 
-**How to read and write the analysis honestly (Week 5):** list every scenario where ChangeGuard differs from the oracle and say why (blind spot, silent bypass, oracle strictness); say when composition is cheaper; give counts with denominators; do not say "ChangeGuard is safer in general"; a zero in a small experiment is not proof.
+**How to read and write the analysis honestly (Week 5):** list every scenario where RtaNava differs from the oracle and say why (blind spot, silent bypass, oracle strictness); say when composition is cheaper; give counts with denominators; do not say "RtaNava is safer in general"; a zero in a small experiment is not proof.
 
 ## 11. Step 9 (Week 1 skeleton → Week 4 real data) — frontend
 Three screens, plain CSS, no chart library (tables are enough; chart polish is on the scope-cut list). Data comes from the API if `VITE_API_BASE` is set, otherwise from static JSON in `frontend/public/data/`.
@@ -1741,7 +1741,7 @@ Three screens, plain CSS, no chart library (tables are enough; chart polish is o
 
 ```json
 {
-  "name": "changeguard-dashboard",
+  "name": "rtanava-dashboard",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -1762,7 +1762,7 @@ export default defineConfig({ plugins: [react()] });
 ```html
 <!doctype html>
 <html lang="en">
-  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>ChangeGuard dashboard</title></head>
+  <head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>RtaNava dashboard</title></head>
   <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
 </html>
 ```
@@ -1909,7 +1909,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>ChangeGuard <small>agent-aware recovery after interruptions</small></h1>
+      <h1>RtaNava <small>agent-aware recovery after interruptions</small></h1>
       {error && <p className="bad">Could not load data: {error}. Start the API or copy a report into <code>public/data</code>.</p>}
       <nav>
         {["Timeline", "Decisions", "Results"].map((t, i) => <button key={t} className={tab === i ? "on" : ""} onClick={() => setTab(i)}>{t}</button>)}
@@ -1963,7 +1963,7 @@ Copy-Item -Recurse ..\experiments\results\report\scenarios public\data\
 npm run dev          # http://localhost:5173
 npm run build        # production build to frontend/dist
 ```
-With the API: `uvicorn changeguard.api.app:app --port 8000` in one terminal, then in PowerShell `$env:VITE_API_BASE="http://127.0.0.1:8000"; npm run dev`.
+With the API: `uvicorn rtanava.api.app:app --port 8000` in one terminal, then in PowerShell `$env:VITE_API_BASE="http://127.0.0.1:8000"; npm run dev`.
 The reference build compiled with `npm run build` and loaded all three screens in headless Chromium with no console errors (Linux). It was **not** visually polished or tested on Windows.
 If React becomes too slow: open `experiments/results/report/report.html` — it is the accepted fallback.
 
@@ -2067,7 +2067,7 @@ def test_truth_not_visible_to_approaches():
 
 
 def test_git_baseline_no_diff_and_diff(toy):
-    from changeguard.models import RecoveryInput
+    from rtanava.models import RecoveryInput
     from experiments.baselines import GitBaseline
     base = git_init_commit(toy, "base")
     inp = RecoveryInput(repo_path=str(toy), ledger_path="", run_id="r", base_commit=base, checkpoint_commit=base)
@@ -2079,7 +2079,7 @@ def test_git_baseline_no_diff_and_diff(toy):
 
 
 def test_mock_recoverer_returns_valid_decisions():
-    from changeguard.models import RecoveryInput
+    from rtanava.models import RecoveryInput
     from experiments.baselines.mock import MockRecoverer
     inp = RecoveryInput(repo_path=".", ledger_path="x", run_id="r")
     for kind in ("CONTINUE", "REVALIDATE", "ESCALATE"):
@@ -2119,4 +2119,4 @@ As in Developer 1's guide §16: branches `d2/<topic>`, PR review by D1 for anyth
 | 5 | final run (40–60 scenarios, repeats 3), analysis, optional FreshCtx plan | frozen run, written analysis listing every disagreement |
 | 6 | README, demo, limitations | clean-clone run on Windows |
 
-**Acceptance criteria (Developer 2):** `changeguard experiments generate/run/report` work on Windows from a clean clone; 40–60 scenarios, three repeats, no `flaky` or `nondeterministic` entries (or they are listed and explained); every approach scored against the same truth; tables show counts + denominators; baselines never read truth; the dashboard's three screens work from the API and from static JSON; the analysis includes limitations and no universal claims.
+**Acceptance criteria (Developer 2):** `rtanava experiments generate/run/report` work on Windows from a clean clone; 40–60 scenarios, three repeats, no `flaky` or `nondeterministic` entries (or they are listed and explained); every approach scored against the same truth; tables show counts + denominators; baselines never read truth; the dashboard's three screens work from the API and from static JSON; the analysis includes limitations and no universal claims.

@@ -32,7 +32,7 @@ def run_suite(repo, tests: Optional[list[str]] = None, timeout: int = 600) -> tu
     """Run pytest; return ({node id: outcome}, seconds)."""
     fd, out = tempfile.mkstemp(suffix=".json")
     os.close(fd)
-    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "changeguard.pytest_plugin",
+    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "rtanava.pytest_plugin",
            "-p", "no:cacheprovider"] + list(tests or [])
     e = env()
     e["CHANGEGUARD_OUTCOMES"] = out

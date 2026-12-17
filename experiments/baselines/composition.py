@@ -15,8 +15,8 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-from changeguard.ledger.db import Ledger
-from changeguard.models import Decision, RecoveryInput
+from rtanava.ledger.db import Ledger
+from rtanava.models import Decision, RecoveryInput
 from experiments.suite import git_status_changes, testmon_select
 
 

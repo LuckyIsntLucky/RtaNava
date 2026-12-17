@@ -18,7 +18,7 @@ _C = _load()
 MASS_CHANGE_THRESHOLD: int = int(_C["MASS_CHANGE_THRESHOLD"])
 SCHEMA_VERSION: str = str(_C["SCHEMA_VERSION"])
 
-# Directories / files ChangeGuard never snapshots (tool output, caches, VCS data).
+# Directories / files RtaNava never snapshots (tool output, caches, VCS data).
 IGNORED_DIRS = {
     ".git", "__pycache__", ".venv", "venv", "env", "node_modules", ".pytest_cache",
     ".changeguard", ".mypy_cache", ".idea", ".vscode", "build", "dist", ".tox",

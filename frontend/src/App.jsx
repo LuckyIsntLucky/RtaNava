@@ -112,7 +112,7 @@ export default function App() {
 
   return (
     <main>
-      <h1>ChangeGuard <small>agent-aware recovery after interruptions</small></h1>
+      <h1>RtaNava <small>agent-aware recovery after interruptions</small></h1>
       {error && <p className="bad">Could not load data: {error}. Start the API or copy a report into <code>public/data</code>.</p>}
       <nav>
         {["Timeline", "Decisions", "Results"].map((t, i) => <button key={t} className={tab === i ? "on" : ""} onClick={() => setTab(i)}>{t}</button>)}

@@ -13,11 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 LANG = {".py": "python", ".json": "json", ".jsx": "jsx", ".js": "javascript", ".css": "css", ".toml": "toml",
         ".txt": "text", ".md": "markdown", ".html": "html"}
 NAMES = {
-    "00_master": "Eco AI - ChangeGuard - Master Project Guide and Complete Project Reference.md",
-    "01_dev1": "Eco AI - ChangeGuard - Developer 1 Guide.md",
-    "02_dev2": "Eco AI - ChangeGuard - Developer 2 Guide.md",
-    "03_integration": "Eco AI - ChangeGuard - Shared Integration Guide.md",
-    "04_roadmap": "Eco AI - ChangeGuard - Six-Week Development Roadmap.md",
+    "00_master": "Eco AI - RtaNava - Master Project Guide and Complete Project Reference.md",
+    "01_dev1": "Eco AI - RtaNava - Developer 1 Guide.md",
+    "02_dev2": "Eco AI - RtaNava - Developer 2 Guide.md",
+    "03_integration": "Eco AI - RtaNava - Shared Integration Guide.md",
+    "04_roadmap": "Eco AI - RtaNava - Six-Week Development Roadmap.md",
 }
 
 

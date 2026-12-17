@@ -6,7 +6,7 @@
 """
 from __future__ import annotations
 
-from changeguard.models import Decision, RecoveryInput, Reason
+from rtanava.models import Decision, RecoveryInput, Reason
 from experiments.suite import git_changed_between, git_status_changes
 
 

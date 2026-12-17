@@ -1,4 +1,4 @@
-"""`changeguard experiments generate`: writes experiments/scenarios/<id>/{scenario.json,truth.json}."""
+"""`rtanava experiments generate`: writes experiments/scenarios/<id>/{scenario.json,truth.json}."""
 from __future__ import annotations
 
 import json

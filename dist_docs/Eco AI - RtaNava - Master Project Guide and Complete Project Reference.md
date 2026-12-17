@@ -1,6 +1,6 @@
-# Eco AI – ChangeGuard: Master Project Guide and Complete Project Reference
+# Eco AI – RtaNava: Master Project Guide and Complete Project Reference
 
-**Purpose of this file.** It is the single source of truth for the project. You can give it, alone, to any AI assistant (ChatGPT, Claude, …) and the assistant will understand what ChangeGuard is, how it works, what each developer builds, how the pieces connect, how it is tested and evaluated, what is decided and what is optional.
+**Purpose of this file.** It is the single source of truth for the project. You can give it, alone, to any AI assistant (ChatGPT, Claude, …) and the assistant will understand what RtaNava is, how it works, what each developer builds, how the pieces connect, how it is tested and evaluated, what is decided and what is optional.
 
 **Companion documents** (all describe the same project and use the same terms):
 
@@ -16,11 +16,11 @@
 
 ## 0. Read this first: what is real and what is not
 
-This guide is accompanied by a **reference repository** (`eco-ai-changeguard/`) that was built and tested while the guides were written. Facts about it:
+This guide is accompanied by a **reference repository** (`RtaNava/`) that was built and tested while the guides were written. Facts about it:
 
 * It was run on **Linux** (Python 3.12.3, Node 22, git 2.43). **It has NOT been run on Windows 10.** Every Windows command in these documents is standard but unverified by the author. Week 1 contains a **Windows smoke test** (§9.4) whose purpose is to find Windows problems early. If it fails, treat that as the first bug to fix.
 * All numbers quoted in this guide (32 project tests pass, 41 scenarios, the result table in §7.9) come from real runs of that reference repository on Linux. They are **not** predictions about the developers' own implementation.
-* The experiment scenarios and the oracle are **authored by us**. The results show agreement with *our* scenario rules. They do not show ChangeGuard is better than other tools in the real world (§7.10).
+* The experiment scenarios and the oracle are **authored by us**. The results show agreement with *our* scenario rules. They do not show RtaNava is better than other tools in the real world (§7.10).
 * The reference repository is an **answer key and a worked example**, not a substitute for the developers' own work. The developers write their own code following the guides; the reference code is what the guides' code listings are taken from.
 * Nothing was run against FreshCtx, Totem, StateWise, TDAD or any real AI agent. The FreshCtx comparison is a *plan* (§7.8), not a result.
 
@@ -29,7 +29,7 @@ This guide is accompanied by a **reference repository** (`eco-ai-changeguard/`) 
 ## 1. Project overview
 
 ### 1.1 Name and one-sentence purpose
-**Eco AI – ChangeGuard: Agent-Aware Recovery after Interruptions.** ChangeGuard is a recovery layer that sits between an interrupted AI coding agent and its repository. When the agent resumes, ChangeGuard says **CONTINUE**, **REVALIDATE** or **ESCALATE**, and explains why with reason codes.
+**Eco AI – RtaNava: Agent-Aware Recovery after Interruptions.** RtaNava is a recovery layer that sits between an interrupted AI coding agent and its repository. When the agent resumes, RtaNava says **CONTINUE**, **REVALIDATE** or **ESCALATE**, and explains why with reason codes.
 
 ### 1.2 The problem
 An AI coding agent reads files, edits files, runs tests, and decides things based on what it saw. Then it is interrupted (session ended, process crashed). While it is away, a human changes the repository. When the agent resumes it may:
@@ -45,9 +45,9 @@ Example: the agent reads `cart.py` and `pricing.py`, edits `cart.py`, runs tests
 Silent reuse of stale context produces wrong code that *looks* verified. Git tells you *that* files changed, not *which of the agent's beliefs became unreliable*. Test-selection tools (pytest-testmon) tell you which tests to rerun, not whether the agent's *reads* or *edits* are affected, nor whether the *agent itself* made the change.
 
 ### 1.4 The solution, end to end
-1. The agent (or a script acting for it) performs file reads, file writes and test runs **through a recording interface** (the Recorder). ChangeGuard stores them in a SQLite **activity ledger**, plus hash snapshots and per-test file dependencies.
+1. The agent (or a script acting for it) performs file reads, file writes and test runs **through a recording interface** (the Recorder). RtaNava stores them in a SQLite **activity ledger**, plus hash snapshots and per-test file dependencies.
 2. The agent is interrupted. Time passes. Files may change.
-3. On resume, ChangeGuard compares three states: **BASE** (repo when the run started), **EXPECTED** (BASE plus the agent's recorded writes) and **CURRENT** (disk now).
+3. On resume, RtaNava compares three states: **BASE** (repo when the run started), **EXPECTED** (BASE plus the agent's recorded writes) and **CURRENT** (disk now).
 4. It attributes each difference, checks which recorded observations and test results are now stale, applies a deterministic **policy**, and prints a decision with reason codes and an explanation.
 
 ### 1.4a What it does and does not do
@@ -71,7 +71,7 @@ FreshCtx already offers evidence freshness, dependency tracking, selective inval
 ### 2.1 Components
 
 ```
-                       ┌────────────────────────── Developer 1 (changeguard/) ──────────────────────────┐
+                       ┌────────────────────────── Developer 1 (rtanava/) ──────────────────────────┐
  scripted / real agent │                                                                                  │
    (or CLI `record`)   │  Recorder ──► Ledger (SQLite)         snapshot.py   (SHA-256 + AST hashes)       │
         │              │     │            ▲  ▲                  symbols.py   (AST symbol hashes)          │
@@ -87,7 +87,7 @@ FreshCtx already offers evidence freshness, dependency tracking, selective inval
                        │        ▼                                                                         │
                        │     Decision (JSON)      cli.py (Typer)    api/app.py (FastAPI, read-only)       │
                        └──────────┬───────────────────────────────────────────────────────────────────────┘
-                                  │  SHARED CONTRACT: changeguard/models.py, interfaces.py, contracts/v1/
+                                  │  SHARED CONTRACT: rtanava/models.py, interfaces.py, contracts/v1/
                        ┌──────────▼────────────────────── Developer 2 (experiments/, frontend/) ──────────┐
                        │ toy_repo ─► generator (families, catalogue) ─► scenario.json + truth.json        │
                        │ runner: builds each scenario, runs approaches via Recoverer.decide()              │
@@ -121,7 +121,7 @@ BASE snapshot ──► events: READ/WRITE/TEST_RUN ─► EXPECTED = BASE + rec
 * **BASE**: snapshot at run start. **EXPECTED**: BASE + the agent's *recorded* writes. **CURRENT**: disk at resume.
 * BASE→EXPECTED differences: `actor=agent`, `phase=agent`.
 * EXPECTED→CURRENT differences: `phase=interruption`; `actor=external` if the ledger is complete, `unknown` if it is incomplete (a late start or `mark_untracked`).
-* **Hashes cannot prove who changed a file.** The labels mean "not made through the recorded agent-write interface." If an agent bypasses the interface silently, ChangeGuard sees an "external" change — this limitation is measured (scenario `06_unobserved_silent`) and must always be stated.
+* **Hashes cannot prove who changed a file.** The labels mean "not made through the recorded agent-write interface." If an agent bypasses the interface silently, RtaNava sees an "external" change — this limitation is measured (scenario `06_unobserved_silent`) and must always be stated.
 
 ### 2.4 Technology
 | Item | Version used (pinned) | Why |
@@ -148,12 +148,12 @@ Everything is free and local. No LLM, no network at runtime. (`pip install` and 
 | `test_deps` | run_id, seq, test_id, file, is_global | files each test executed; `is_global` = executed only at import time |
 | `decisions` | run_id, created_at, approach, decision JSON | every decision made |
 
-### 2.6 CLI architecture (Typer, entry point `changeguard`)
-`changeguard start [--late-start]` · `record read PATH [--symbol/-s NAME]…` · `record edit PATH` · `record test [NODEID…]` · `record untracked [--note]` · `snapshot [--label]` · `decide [--level R1|R2] [--json]` · `explain` · `experiments generate | run --approach {git,composition,changeguard,changeguard-r1,all} | report`.
-(The brief proposed `changeguard snapshot/record/decide/explain/experiments …`; the syntax was refined, nothing removed.)
+### 2.6 CLI architecture (Typer, entry point `rtanava`)
+`rtanava start [--late-start]` · `record read PATH [--symbol/-s NAME]…` · `record edit PATH` · `record test [NODEID…]` · `record untracked [--note]` · `snapshot [--label]` · `decide [--level R1|R2] [--json]` · `explain` · `experiments generate | run --approach {git,composition,changeguard,changeguard-r1,all} | report`.
+(The brief proposed `rtanava snapshot/record/decide/explain/experiments …`; the syntax was refined, nothing removed.)
 
 ### 2.7 API architecture (FastAPI, read-only)
-The API only serves JSON produced by `changeguard experiments report`; it never writes and never touches the repository or ledger.
+The API only serves JSON produced by `rtanava experiments report`; it never writes and never touches the repository or ledger.
 
 | Endpoint | Returns | Schema |
 |---|---|---|
@@ -219,7 +219,7 @@ All applicable reasons are reported; the decision is the most cautious applicabl
 
 ## 4. Who builds what
 
-### 4.1 Developer 1 — backend and recovery engine (`changeguard/`, `tests/engine/`)
+### 4.1 Developer 1 — backend and recovery engine (`rtanava/`, `tests/engine/`)
 Builds: `constants.py`, `models.py`, `interfaces.py` (shared, co-owned), `snapshot.py`, `symbols.py`, `ledger/db.py`, `recorder.py`, `testdeps.py`, `pytest_plugin.py`, `attribution.py`, `freshness/*`, `policy.py`, `explain.py`, `engine.py`, `cli.py` (core commands), `api/app.py`, `export_contracts.py`, `tests/engine/`.
 Needs from Developer 2: nothing to start; later the report JSON for the API (or the example files from `contracts/v1/examples/`).
 Delivers to Developer 2: `Recoverer.decide()` (the engine), `Recorder` (to replay agent steps), the pytest plugin, schemas/examples.
@@ -239,7 +239,7 @@ Delivers to Developer 1: `summary.json`/scenario JSON for the API, scenarios tha
 | the frontend on example JSON | unit tests on hand-made repos |
 
 ### 4.4 Shared contracts (frozen at end of Week 1, version `v1`)
-`changeguard/models.py` (Pydantic: `FileEntry, Snapshot, Change, Evidence, Reason, Decision, RecoveryInput, TimelineEvent`), `changeguard/interfaces.py` (`Recoverer`, `LedgerReader`, `RecorderLike`), `changeguard/constants.py` + `contracts/v1/constants.json`, `experiments/models.py` (`Scenario, Truth, ApproachResult, Outcome, ScenarioSummary, ScenarioDetail, ExperimentSummary`), JSON Schemas in `contracts/v1/schemas/`, examples in `contracts/v1/examples/`. Changing any of them needs **both** developers and a version note (see the Shared Integration Guide).
+`rtanava/models.py` (Pydantic: `FileEntry, Snapshot, Change, Evidence, Reason, Decision, RecoveryInput, TimelineEvent`), `rtanava/interfaces.py` (`Recoverer`, `LedgerReader`, `RecorderLike`), `rtanava/constants.py` + `contracts/v1/constants.json`, `experiments/models.py` (`Scenario, Truth, ApproachResult, Outcome, ScenarioSummary, ScenarioDetail, ExperimentSummary`), JSON Schemas in `contracts/v1/schemas/`, examples in `contracts/v1/examples/`. Changing any of them needs **both** developers and a version note (see the Shared Integration Guide).
 
 ### 4.5 Interfaces (exact)
 ```python
@@ -283,19 +283,19 @@ Full examples: `contracts/v1/examples/decision_{continue,revalidate,escalate}.js
 ### 5.1 Approaches (same scenarios, same truth)
 * **Baseline A – Git:** no diff vs the checkpoint commit → CONTINUE; a changed file that the agent also changed (per git) → ESCALATE; otherwise REVALIDATE with a **full** test run.
 * **Baseline B – Composition:** no diff → CONTINUE; hash of an agent-edited file differs from its record → ESCALATE; a previously read file's hash differs → REVALIDATE (re-read); pytest-testmon selects tests the agent had run → REVALIDATE (rerun those); otherwise CONTINUE. Uses raw ledger facts via `LedgerReader`, no attribution, no symbols, no coverage contexts. Implementation notes found by experiment: `testmon --collect-only` *modifies* `.testmondata`, so B runs on a per-approach **copy**; testmon also selects tests it has never seen, so B's selection is **intersected with the tests the agent actually ran**.
-* **Approach C – ChangeGuard:** the engine. Reported at two levels: R2 (`changeguard`) and the R1 ablation (`changeguard-r1`).
+* **Approach C – RtaNava:** the engine. Reported at two levels: R2 (`changeguard`) and the R1 ablation (`changeguard-r1`).
 
 ### 5.2 Scenario design
 Controlled toy repo `experiments/toy_repo/` (`shop/` library with 10 modules, 13 tests). **Ten families**, 41 scenarios (target 40–60) generated deterministically (no randomness):
 1 read_changed (8) · 2 untested_edit (3) · 3 test_dep_changed (8, includes a fixture change, an import-time global constant and a JSON data file) · 4 overlap (4) · 5 revert_dup (3) · 6 unobserved (2: flagged and silent) · 7 irrelevant (5, incl. a no-change control) · 8 new_deleted (3) · 9 multi (3: 6, 2, 5 changes) · 10 incomplete_ledger (2, late start).
-Attribution-irrelevant scenarios (family 7, many in 1/3/8) exist so that the evaluation is not built only from cases where ChangeGuard's extra information matters.
+Attribution-irrelevant scenarios (family 7, many in 1/3/8) exist so that the evaluation is not built only from cases where RtaNava's extra information matters.
 
 ### 5.3 Ground truth (`truth.json`, one per scenario)
 Generated from the scenario recipe plus a **mutation catalogue** (`generator/catalogue.py`): every external edit declares the symbols it really changes and the tests it semantically affects. Truth contains: real changes with actor (known from the recipe), full-suite outcomes at start and end run twice each (flakiness check), observations invalidated, stale tests (declared effect ∩ tests the agent recorded), untested edits, overlap/revert facts, and the **expected decision** from a fixed **oracle** (§2.9 semantics written as code in `experiments/oracle.py`). Explanation correctness: required any-of reason-code groups must appear, and codes outside the allowed set count as unsupported.
 **Truth measures consistency with controlled scenario semantics (our rules), not universal real-world truth.**
 
 ### 5.4 Metrics (counts and denominators always reported)
-1 wrong-CONTINUE (primary; denominator = scenarios where oracle ≠ CONTINUE) · 2 overwrites of developer edits (a pending agent write to a file with a semantic external change, not ESCALATED and not re-read; denominator = such resume writes) · 3 missed stale tests · 4 test-selection recall (= 1 − missed/stale) · 5 tests rerun and wall-clock · 6 unnecessary caution (decision more cautious than oracle; denominator = scenarios where oracle ≠ ESCALATE) · 7 attribution accuracy (ChangeGuard only) · 8 observation precision/recall (explicit reads only) · 9 explanation correctness (ChangeGuard only) · 10 ChangeGuard overhead (coverage run vs plain run, decide latency). Zero errors in a small experiment is **not** proof of safety.
+1 wrong-CONTINUE (primary; denominator = scenarios where oracle ≠ CONTINUE) · 2 overwrites of developer edits (a pending agent write to a file with a semantic external change, not ESCALATED and not re-read; denominator = such resume writes) · 3 missed stale tests · 4 test-selection recall (= 1 − missed/stale) · 5 tests rerun and wall-clock · 6 unnecessary caution (decision more cautious than oracle; denominator = scenarios where oracle ≠ ESCALATE) · 7 attribution accuracy (RtaNava only) · 8 observation precision/recall (explicit reads only) · 9 explanation correctness (RtaNava only) · 10 RtaNava overhead (coverage run vs plain run, decide latency). Zero errors in a small experiment is **not** proof of safety.
 
 ### 5.5 FreshCtx comparison scope
 Optional and **never a dependency**. Plan (Week 5, only if time): read FreshCtx's public docs, map its policy outcomes onto CONTINUE/REVALIDATE/ESCALATE, write an adapter implementing `Recoverer` that is *skipped when FreshCtx is not installed*, run on the same scenarios, and report only what the adapter can truthfully express. If an adapter cannot be written fairly in ≤ 1 session, report a feature comparison table instead and say so. **Not done in the reference build; no FreshCtx results exist.**
@@ -355,10 +355,10 @@ Recording overhead (changeguard): {'coverage_test_run_seconds_mean': 0.404, 'pla
 | 10_incomplete_ledger_late_start_notes | ESCALATE | REVALIDATE | CONTINUE | ESCALATE | ESCALATE |
 
 Reading these honestly:
-* The oracle encodes ChangeGuard's own safety semantics (e.g. that a disjoint external edit to an agent-edited file needs REVALIDATE, and that late-start runs escalate). Agreement with it is partly by construction. The *meaningful* parts are the failures and the cost trade-off.
-* Where ChangeGuard disagreed with the oracle: `03_test_dep_changed_loyalty_json` (**wrong CONTINUE**: coverage.py cannot see `loyalty.json`; a documented blind spot) and `06_unobserved_silent` (REVALIDATE instead of ESCALATE: a silent agent edit looks external — attribution cannot detect bypass).
+* The oracle encodes RtaNava's own safety semantics (e.g. that a disjoint external edit to an agent-edited file needs REVALIDATE, and that late-start runs escalate). Agreement with it is partly by construction. The *meaningful* parts are the failures and the cost trade-off.
+* Where RtaNava disagreed with the oracle: `03_test_dep_changed_loyalty_json` (**wrong CONTINUE**: coverage.py cannot see `loyalty.json`; a documented blind spot) and `06_unobserved_silent` (REVALIDATE instead of ESCALATE: a silent agent edit looks external — attribution cannot detect bypass).
 * Composition reran fewer tests (53 vs 104) but missed more stale ones (11/67 vs 1/67) and gave 8 wrong CONTINUEs; the cost saving comes with a safety cost in these scenarios.
-* 4 ChangeGuard explanation mismatches (37/41 ok): the loyalty case, the silent case, and two where extra reasons (e.g. `AGENT_EDIT_UNTESTED`, `OBS_SYMBOL_CHANGED` after a revert) are arguably correct but not allowed by the authored oracle. They were **not** tuned away.
+* 4 RtaNava explanation mismatches (37/41 ok): the loyalty case, the silent case, and two where extra reasons (e.g. `AGENT_EDIT_UNTESTED`, `OBS_SYMBOL_CHANGED` after a revert) are arguably correct but not allowed by the authored oracle. They were **not** tuned away.
 * All overwrites 0/3 for every approach: the denominator is too small to say anything.
 * Recording overhead: coverage test run ≈ 0.40 s vs ≈ 0.33 s plain (toy suite of 13 tests); decide ≈ 7 ms median. These numbers do not generalise to real projects.
 
@@ -393,37 +393,37 @@ Authored scenarios and oracle (bias risk); toy repo only; scripted agent, not a 
 
 ### 7.2 Environment (PowerShell, from the repository root)
 ```powershell
-git config --global core.autocrlf false        # recommended; ChangeGuard normalises CRLF anyway
+git config --global core.autocrlf false        # recommended; RtaNava normalises CRLF anyway
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1                     # if blocked: Set-ExecutionPolicy -Scope Process Bypass
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 pip install -e .
-changeguard --help
+rtanava --help
 ```
 (cmd.exe: `.venv\Scripts\activate.bat`.) **Always use the venv's Python**: in the reference build a global Python without pytest-cov broke the coverage run with a confusing usage error.
 
 ### 7.3 Run commands
 ```powershell
 python -m pytest tests -q                          # all project tests (32 in the reference build)
-changeguard experiments generate                   # writes experiments/scenarios/*/{scenario,truth}.json
-changeguard experiments run --approach all --repeats 3
-changeguard experiments report                     # writes experiments/results/report/
-python -m changeguard.export_contracts --examples  # refresh schemas and examples
-uvicorn changeguard.api.app:app --port 8000        # API
+rtanava experiments generate                   # writes experiments/scenarios/*/{scenario,truth}.json
+rtanava experiments run --approach all --repeats 3
+rtanava experiments report                     # writes experiments/results/report/
+python -m rtanava.export_contracts --examples  # refresh schemas and examples
+uvicorn rtanava.api.app:app --port 8000        # API
 cd frontend; npm install; npm run dev              # dashboard at http://localhost:5173
 ```
 Frontend data: set `VITE_API_BASE=http://127.0.0.1:8000` (PowerShell: `$env:VITE_API_BASE="http://127.0.0.1:8000"`) or copy `experiments/results/report/*` into `frontend/public/data/`. A full generate+run took about 4 minutes on the Linux reference machine; Windows will probably be slower (antivirus).
 
 ### 7.4 Windows smoke test (run in Week 1, expect to fix things)
-1. `python -m pytest tests -q` → all pass. 2. `changeguard experiments generate --only 01_read_changed_tax_rate` → "generated 1 scenarios". 3. `changeguard experiments run --approach all --only 01_read_changed_tax_rate --repeats 1`. 4. `changeguard experiments report`. Typical Windows failures: PowerShell script policy, `PermissionError` deleting `.git` files (handled by `rmtree_force`), long paths, antivirus locking SQLite files, CRLF in test fixtures.
+1. `python -m pytest tests -q` → all pass. 2. `rtanava experiments generate --only 01_read_changed_tax_rate` → "generated 1 scenarios". 3. `rtanava experiments run --approach all --only 01_read_changed_tax_rate --repeats 1`. 4. `rtanava experiments report`. Typical Windows failures: PowerShell script policy, `PermissionError` deleting `.git` files (handled by `rmtree_force`), long paths, antivirus locking SQLite files, CRLF in test fixtures.
 
 ### 7.5 Structure
 ```
-eco-ai-changeguard/
+RtaNava/
   README.md  requirements.txt  pyproject.toml
   contracts/v1/{constants.json, schemas/, examples/}
-  changeguard/        (Dev 1)  models.py interfaces.py constants.py snapshot.py symbols.py recorder.py testdeps.py
+  rtanava/        (Dev 1)  models.py interfaces.py constants.py snapshot.py symbols.py recorder.py testdeps.py
                        attribution.py policy.py explain.py engine.py cli.py pytest_plugin.py export_contracts.py
                        ledger/db.py  freshness/{observations,results}.py  api/app.py
   experiments/        (Dev 2)  models.py suite.py oracle.py runner.py metrics.py report.py cli.py
@@ -458,11 +458,11 @@ Windows verification; FreshCtx adapter; R3; CI file; a real-agent demo; the Wind
 If you are an AI assistant reading this file, follow these rules.
 
 1. **Understand first.** Read this whole guide before suggesting anything. Summarise to yourself: purpose, BASE/EXPECTED/CURRENT, the three decisions, the 11 reason codes, the two baselines, the oracle, the contracts.
-2. **Do not redesign or replace ChangeGuard.** No new project direction, no new competitor research unless asked, no "better architecture". The idea is final.
+2. **Do not redesign or replace RtaNava.** No new project direction, no new competitor research unless asked, no "better architecture". The idea is final.
 3. **Do not change finalised decisions (§8.1) without explaining why** in plain language, naming the cost, and asking the developers to confirm.
-4. **Decide whose task it is.** Anything under `changeguard/`, `tests/engine/` → Developer 1. Anything under `experiments/`, `frontend/`, `tests/experiments/` → Developer 2. Shared: `changeguard/models.py`, `interfaces.py`, `constants.py`, `experiments/models.py`, `contracts/`. Say which developer the task belongs to.
+4. **Decide whose task it is.** Anything under `rtanava/`, `tests/engine/` → Developer 1. Anything under `experiments/`, `frontend/`, `tests/experiments/` → Developer 2. Shared: `rtanava/models.py`, `interfaces.py`, `constants.py`, `experiments/models.py`, `contracts/`. Say which developer the task belongs to.
 5. **Check the other developer's side before touching a shared interface.** List what depends on it (see §4.4–4.5 and the Shared Integration Guide), what would break, and propose a versioned change plus updated schemas/examples/tests.
-6. **Respect the contracts.** Same field names, enums, reason codes, JSON shapes. If a change is unavoidable, regenerate schemas (`python -m changeguard.export_contracts --examples`) — the test `test_schema_files_are_current` will fail otherwise.
+6. **Respect the contracts.** Same field names, enums, reason codes, JSON shapes. If a change is unavoidable, regenerate schemas (`python -m rtanava.export_contracts --examples`) — the test `test_schema_files_are_current` will fail otherwise.
 7. **Do not edit the other developer's modules unnecessarily.** Prefer a mock, an adapter or an issue note over a cross-boundary edit.
 8. **The project's own files are the source of truth.** If the developers paste code, errors or outputs, use them over anything in this guide; if they conflict, say so.
 9. **Never invent** completed features, test results, benchmark numbers or "it works on Windows". Say "I have not run this" when you have not. Numbers in this guide come from the reference build and must be labelled as such.

@@ -4,7 +4,7 @@ from __future__ import annotations
 from statistics import median
 from typing import Optional
 
-from changeguard.constants import DECISION_RANK
+from rtanava.constants import DECISION_RANK
 from experiments import oracle
 from experiments.models import (ApproachResult, ApproachSummary, ExperimentSummary, FamilyRow, Outcome, Truth)
 

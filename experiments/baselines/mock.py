@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from changeguard.models import Decision, RecoveryInput
+from rtanava.models import Decision, RecoveryInput
 
 EXAMPLES = Path(__file__).resolve().parents[2] / "contracts" / "v1" / "examples"
 

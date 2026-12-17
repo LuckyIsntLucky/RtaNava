@@ -1,8 +1,8 @@
-# Eco AI – ChangeGuard: Six-Week Development Roadmap
+# Eco AI – RtaNava: Six-Week Development Roadmap
 
 Companion to the Master Project Guide. Two beginner developers, Windows 10, ₹0 budget, about 3–4 hours per session. **The number of sessions per week is not fixed**, so every week is defined by *outcomes* and *checkpoints*, not days. Rule of thumb for planning: if you only get 2 sessions in a week, finish the **Must** items and move the **Should** items forward (see §8).
 
-Roles: **D1** = Developer 1 (backend/engine, `changeguard/`), **D2** = Developer 2 (experiments, frontend, `experiments/`, `frontend/`).
+Roles: **D1** = Developer 1 (backend/engine, `rtanava/`), **D2** = Developer 2 (experiments, frontend, `experiments/`, `frontend/`).
 Priority tags: **Must** (week is not done without it) · **Should** · **Could**.
 
 > Honesty note: the reference repository was built and tested on Linux. Estimates below are planning guesses for beginners, not measurements of how long a beginner takes. Windows has never been run by the author — Week 1 contains the Windows smoke test.
@@ -38,7 +38,7 @@ D2 is never blocked by D1: until the real engine exists D2 uses `MockRecoverer` 
 | Should | overlap / revert detection | `oracle.py` |
 | Joint | **Checkpoint 2:** run ONE scenario through the real engine and Git baseline; compare to truth by eye. | |
 
-**Acceptance:** `changeguard experiments generate` creates scenarios + truth; `changeguard experiments run --approach git` writes results; the headline scenario gives REVALIDATE from the engine and shows `shop/config.py` as an *external* change.
+**Acceptance:** `rtanava experiments generate` creates scenarios + truth; `rtanava experiments run --approach git` writes results; the headline scenario gives REVALIDATE from the engine and shows `shop/config.py` as an *external* change.
 
 ## Week 3 — Test freshness and baselines
 | | D1 | D2 |
@@ -71,7 +71,7 @@ D2 is never blocked by D1: until the real engine exists D2 uses `MockRecoverer` 
 ## Week 6 — Finalisation
 Both: integration tests on a clean clone (Windows), README, `docs/limitations.md`, demo script (§below), clean up, tag `v1.0`. Acceptance: `python -m pytest tests -q` green on both machines; the demo runs in < 10 minutes with the commands from the README; README states what is NOT proven.
 
-**Demo script (5 steps):** (1) `changeguard start`, record reads/edit/tests; (2) edit `shop/config.py` by hand; (3) `changeguard decide` → REVALIDATE with reasons; (4) `changeguard experiments report` + dashboard Results screen; (5) read the limitations aloud.
+**Demo script (5 steps):** (1) `rtanava start`, record reads/edit/tests; (2) edit `shop/config.py` by hand; (3) `rtanava decide` → REVALIDATE with reasons; (4) `rtanava experiments report` + dashboard Results screen; (5) read the limitations aloud.
 
 ---
 ## 7. Integration checkpoints

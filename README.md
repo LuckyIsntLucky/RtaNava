@@ -11,13 +11,13 @@ py -3.12 -m venv .venv
 pip install -r requirements.txt
 pip install -e .
 python -m pytest tests -q
-RtaNava experiments generate
-RtaNava experiments run --approach all --repeats 3
-RtaNava experiments report          # writes experiments/results/report/ (summary.json, report.html, ...)
-uvicorn RtaNava.api.app:app --port 8000
+rtanava experiments generate
+rtanava experiments run --approach all --repeats 3
+rtanava experiments report          # writes experiments/results/report/ (summary.json, report.html, ...)
+uvicorn rtanava.api.app:app --port 8000
 cd frontend; npm install; npm run dev
 ```
 Documentation: `dist_docs/` (Master Project Guide, Developer 1 and 2 guides, Shared Integration Guide, Six-Week Roadmap); sources in `docs/src/`, rebuilt with `python docs/build_docs.py`.
 
 ## Layout
-`RtaNava/` engine, ledger, recorder, CLI, API · `experiments/` toy repo, scenario generator, baselines, oracle, runner, metrics, report · `frontend/` React + Vite dashboard · `contracts/v1/` shared schemas, examples, constants · `tests/` engine, experiments, integration.
+`rtanava/` engine, ledger, recorder, CLI, API · `experiments/` toy repo, scenario generator, baselines, oracle, runner, metrics, report · `frontend/` React + Vite dashboard · `contracts/v1/` shared schemas, examples, constants · `tests/` engine, experiments, integration.

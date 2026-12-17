@@ -1,6 +1,6 @@
 """Tiny pytest plugin that writes {node id: outcome} to a JSON file.
 
-Used as:  python -m pytest -p changeguard.pytest_plugin
+Used as:  python -m pytest -p rtanava.pytest_plugin
 Set the environment variable CHANGEGUARD_OUTCOMES to the output path.
 Outcome is one of: passed, failed, error, skipped.
 """

@@ -1,9 +1,9 @@
 """End-to-end engine tests on a copy of the toy repo (they run real pytest + coverage inside the copy)."""
 import pytest
 
-from changeguard.engine import ChangeGuardRecoverer
-from changeguard.models import RecoveryInput
-from changeguard.recorder import Recorder
+from rtanava.engine import ChangeGuardRecoverer
+from rtanava.models import RecoveryInput
+from rtanava.recorder import Recorder
 
 
 def decide(repo, rec, level="R2"):

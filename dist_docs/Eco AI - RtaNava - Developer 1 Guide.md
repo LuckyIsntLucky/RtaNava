@@ -1,7 +1,7 @@
-# Eco AI – ChangeGuard: Developer 1 Guide
+# Eco AI – RtaNava: Developer 1 Guide
 ## Backend and Recovery Engine — implementation manual for beginners
 
-Read the **Master Project Guide** first (what ChangeGuard is, the three decisions, reason codes, contracts). This guide tells you **how to build your half**: everything under `changeguard/` and `tests/engine/`.
+Read the **Master Project Guide** first (what RtaNava is, the three decisions, reason codes, contracts). This guide tells you **how to build your half**: everything under `rtanava/` and `tests/engine/`.
 
 > **Honesty box.** All code listings below are copied from a reference repository that was built and tested on **Linux** (Python 3.12.3). **Nothing was run on Windows 10.** Outputs shown are real outputs from that Linux run. Your outputs will differ in timings, run ids and paths. If something fails on Windows, that is normal — see §14 and write it down in `docs/windows-notes.md`.
 > The code is also an **answer key**. Type and run it yourself module by module; don't paste everything at once, or you will not understand the engine well enough to debug it.
@@ -10,7 +10,7 @@ Read the **Master Project Guide** first (what ChangeGuard is, the three decision
 ## 0. What you own, what you need, what you give
 | You own | You need from Developer 2 | You give Developer 2 |
 |---|---|---|
-| `changeguard/*` (engine, ledger, recorder, CLI, API), `tests/engine/`, `contracts/` export script | a copy of the toy repo (Week 1) to test on; later the report JSON for the API | `Recoverer.decide()`, `Recorder`, `pytest_plugin.py`, example JSON + schemas |
+| `rtanava/*` (engine, ledger, recorder, CLI, API), `tests/engine/`, `contracts/` export script | a copy of the toy repo (Week 1) to test on; later the report JSON for the API | `Recoverer.decide()`, `Recorder`, `pytest_plugin.py`, example JSON + schemas |
 | Shared files `models.py`, `interfaces.py`, `constants.py`: **co-owned** — change only together with D2 | | |
 
 You never wait for D2: test on a **temp copy of the toy repo** (fixture `toy` in `tests/conftest.py`).
@@ -26,8 +26,8 @@ You never wait for D2: test on a **temp copy of the toy repo** (fixture `toy` in
 Why a virtual environment? It keeps this project's exact package versions separate from everything else on your PC. Why pinned versions? So both developers (and the documents) behave identically.
 
 ```powershell
-git clone <your-repo-url> eco-ai-changeguard
-cd eco-ai-changeguard
+git clone <your-repo-url> RtaNava
+cd RtaNava
 py -3.12 -m venv .venv
 .venv\Scripts\Activate.ps1          # PowerShell. If it says "running scripts is disabled":
                                     #   Set-ExecutionPolicy -Scope Process Bypass   (then run Activate again)
@@ -56,7 +56,7 @@ uvicorn==0.57.0
 httpx==0.29.0
 ```
 
-`pyproject.toml` (makes `import changeguard` work everywhere and creates the `changeguard` command):
+`pyproject.toml` (makes `import rtanava` work everywhere and creates the `rtanava` command):
 **`pyproject.toml`**
 
 ```toml
@@ -65,7 +65,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "eco-ai-changeguard"
+name = "rtanava"
 version = "0.1.0"
 description = "Agent-aware recovery after interruptions for AI coding agents"
 requires-python = ">=3.12"
@@ -76,10 +76,10 @@ dependencies = [
 ]
 
 [project.scripts]
-changeguard = "changeguard.cli:app"
+rtanava= "rtanava.cli:app"
 
 [tool.setuptools.packages.find]
-include = ["changeguard*", "experiments*"]
+include = ["rtanava*", "experiments*"]
 
 [tool.setuptools.package-data]
 experiments = ["toy_repo/**/*"]
@@ -122,13 +122,13 @@ git version 2.43.0
 ---
 ## 3. Step 0 — read the shared contract (co-owned)
 Open these and read the comments. You will use these types everywhere. **Do not edit them alone.**
-**`changeguard/models.py`**
+**`rtanava/models.py`**
 
 ```python
 """SHARED CONTRACT (v1). Changing this file needs BOTH developers to approve.
 
 Every object that crosses the Dev 1 / Dev 2 boundary is defined here.
-`python -m changeguard.export_contracts` turns these into JSON Schemas and
+`python -m rtanava.export_contracts` turns these into JSON Schemas and
 example files under contracts/v1/.
 """
 from __future__ import annotations
@@ -219,13 +219,13 @@ class TimelineEvent(BaseModel):
     detail: str = ""
     actor: Optional[Actor] = None
 ```
-**`changeguard/interfaces.py`**
+**`rtanava/interfaces.py`**
 
 ```python
 """SHARED CONTRACT (v1): the two interfaces that let Dev 1 and Dev 2 work in parallel.
 
 * Recoverer      - anything that turns a RecoveryInput into a Decision.
-                   Dev 1 implements ChangeGuard; Dev 2 implements Baselines A and B.
+                   Dev 1 implements RtaNava; Dev 2 implements Baselines A and B.
 * LedgerReader   - the small read-only view of the ledger the baselines may use.
                    Dev 1 implements it on SQLite; Dev 2 tests with a fake.
 * RecorderLike   - what a (scripted or real) agent calls while it works.
@@ -261,7 +261,7 @@ class RecorderLike(Protocol):
     def run_tests(self, tests: Optional[list[str]] = None) -> dict[str, str]: ...
     def mark_untracked(self, note: str = "") -> None: ...
 ```
-**`changeguard/constants.py`**
+**`rtanava/constants.py`**
 
 ```python
 """Shared constants. Values that both developers rely on live in
@@ -284,7 +284,7 @@ _C = _load()
 MASS_CHANGE_THRESHOLD: int = int(_C["MASS_CHANGE_THRESHOLD"])
 SCHEMA_VERSION: str = str(_C["SCHEMA_VERSION"])
 
-# Directories / files ChangeGuard never snapshots (tool output, caches, VCS data).
+# Directories / files RtaNava never snapshots (tool output, caches, VCS data).
 IGNORED_DIRS = {
     ".git", "__pycache__", ".venv", "venv", "env", "node_modules", ".pytest_cache",
     ".changeguard", ".mypy_cache", ".idea", ".vscode", "build", "dist", ".tox",
@@ -309,14 +309,14 @@ REASON_CODES = [
 {"MASS_CHANGE_THRESHOLD": 5, "SCHEMA_VERSION": "1.0"}
 ```
 
-**Check:** `python -c "from changeguard.models import Decision; print(Decision(approach='x', decision='CONTINUE'))"` prints a Decision with empty lists.
+**Check:** `python -c "from rtanava.models import Decision; print(Decision(approach='x', decision='CONTINUE'))"` prints a Decision with empty lists.
 
 ---
 ## 4. Step 1 (Week 1) — snapshot hashing: `snapshot.py`
 **Goal:** turn a folder into `{relative posix path: {sha, ast}}` and compare two such snapshots.
 **Why:** this is how we notice that files changed, and the base of everything else.
 Paths use `/` always (even on Windows) so JSON written on one machine matches the other's.
-**`changeguard/snapshot.py`**
+**`rtanava/snapshot.py`**
 
 ```python
 """Repository snapshots: hash every tracked file, then compare two snapshots.
@@ -402,14 +402,14 @@ def diff_snapshots(old: Snapshot, new: Snapshot) -> dict[str, str]:
 
 **Try it:**
 ```powershell
-python -c "from changeguard.snapshot import take_snapshot; s=take_snapshot('experiments/toy_repo'); print(len(s.files), 'files'); print(list(s.files)[:3])"
+python -c "from rtanava.snapshot import take_snapshot; s=take_snapshot('experiments/toy_repo'); print(len(s.files), 'files'); print(list(s.files)[:3])"
 ```
 Expect something like `21 files` and a list of `README.md`, `docs/notes.md`, … (order may vary).
-**Common errors:** `ModuleNotFoundError: changeguard` → you forgot `pip install -e .` or the venv; on Windows a `PermissionError` while reading usually means an editor or antivirus has the file open — retry.
+**Common errors:** `ModuleNotFoundError: rtanava` → you forgot `pip install -e .` or the venv; on Windows a `PermissionError` while reading usually means an editor or antivirus has the file open — retry.
 
 ## 5. Step 2 (Week 1) — symbols: `symbols.py`
 **Goal:** `changed_symbols(old, new)` returns which top-level functions/classes/methods/assignments differ; `set()` if only formatting/comments/docstrings changed; `None` if either source does not parse.
-**`changeguard/symbols.py`**
+**`rtanava/symbols.py`**
 
 ```python
 """Symbol-level analysis for Python files (the basis of R2 freshness).
@@ -504,8 +504,8 @@ def changed_symbols(old: str, new: str) -> Optional[set[str]]:
 **`tests/engine/test_symbols_snapshot.py`**
 
 ```python
-from changeguard.snapshot import diff_snapshots, normalise_bytes, take_snapshot
-from changeguard.symbols import ast_hash, changed_symbols
+from rtanava.snapshot import diff_snapshots, normalise_bytes, take_snapshot
+from rtanava.symbols import ast_hash, changed_symbols
 
 
 def test_format_and_docstring_changes_are_not_symbol_changes():
@@ -555,12 +555,12 @@ Run: `python -m pytest tests/engine/test_symbols_snapshot.py -q` → expect `7 p
 ## 6. Step 3 (Week 1) — **the coverage spike** (do this BEFORE building test freshness)
 **Goal:** prove we can get "which files did each test execute?" out of coverage.py. If this failed, we would use the fallback in the Master Guide §6.
 First read `testdeps.py` and `pytest_plugin.py`:
-**`changeguard/pytest_plugin.py`**
+**`rtanava/pytest_plugin.py`**
 
 ```python
 """Tiny pytest plugin that writes {node id: outcome} to a JSON file.
 
-Used as:  python -m pytest -p changeguard.pytest_plugin
+Used as:  python -m pytest -p rtanava.pytest_plugin
 Set the environment variable CHANGEGUARD_OUTCOMES to the output path.
 Outcome is one of: passed, failed, error, skipped.
 """
@@ -593,7 +593,7 @@ def pytest_sessionfinish(session):
         with open(out, "w", encoding="utf-8") as fh:
             json.dump(_outcomes, fh, sort_keys=True)
 ```
-**`changeguard/testdeps.py`**
+**`rtanava/testdeps.py`**
 
 ```python
 """Run pytest and extract (a) per-test outcomes and (b) per-test file dependencies.
@@ -694,7 +694,7 @@ def run_pytest(repo, tests: Optional[list[str]] = None, coverage: bool = True,
     cov_file = work / ".coverage"
     if cov_file.exists():
         cov_file.unlink()
-    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "changeguard.pytest_plugin",
+    cmd = [sys.executable, "-m", "pytest", "-q", "--no-header", "-p", "rtanava.pytest_plugin",
            "-p", "no:cacheprovider"]
     if coverage:
         rc = work / "coveragerc"
@@ -732,7 +732,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from changeguard.testdeps import run_pytest
+from rtanava.testdeps import run_pytest
 
 toy = Path(__file__).resolve().parents[2] / "experiments" / "toy_repo"
 work = Path(tempfile.mkdtemp()) / "repo"
@@ -770,7 +770,7 @@ global (import-time only) files: ['shop/__init__.py', 'shop/constants.py']
 ---
 ## 7. Step 4 (Week 1) — the ledger: `ledger/db.py`
 **Goal:** one class `Ledger` that creates the SQLite tables and has methods to add events, save snapshots/test results/decisions, and read them back. It also implements `LedgerReader` (§4.5 of the Master Guide) for Baseline B.
-**`changeguard/ledger/db.py`**
+**`rtanava/ledger/db.py`**
 
 ```python
 """The activity ledger: a small SQLite database.
@@ -783,7 +783,7 @@ snapshots     named file-hash manifests (the "base" snapshot is taken at START)
 blobs         content of python files, keyed by hash (so we can compare symbols later)
 test_results  outcome of every test in every recorded test run
 test_deps     which files each test executed (from coverage contexts)
-decisions     every decision ChangeGuard made (JSON)
+decisions     every decision RtaNava made (JSON)
 """
 from __future__ import annotations
 
@@ -992,7 +992,7 @@ SQLite basics: it is a database in a single file (`.changeguard/ledger.db`). `IN
 ## 8. Step 5 (Week 1–2) — the recorder: `recorder.py`
 **Goal:** the **only** doorway through which an agent's actions enter the ledger: `read_file`, `write_file`, `delete_file`, `record_edit`, `run_tests`, `mark_untracked`, `interrupt`.
 **Why this matters for honesty:** anything that changes the repo *without* going through this interface is, by definition, "not recorded". That is how we define `external`.
-**`changeguard/recorder.py`**
+**`rtanava/recorder.py`**
 
 ```python
 """The Recorder: the ONLY way an agent's activity enters the ledger.
@@ -1048,11 +1048,11 @@ class Recorder:
 
     @classmethod
     def attach(cls, repo, ledger_path=None, run_id: Optional[str] = None) -> "Recorder":
-        """Re-open an existing run (used by `changeguard record ...` CLI calls)."""
+        """Re-open an existing run (used by `rtanava record ...` CLI calls)."""
         ledger = Ledger(ledger_path or default_ledger_path(repo))
         run_id = run_id or ledger.latest_run_id()
         if not run_id or not ledger.run_exists(run_id):
-            raise ValueError("no run found - start one with `changeguard start` first")
+            raise ValueError("no run found - start one with `rtanava start` first")
         return cls(ledger, run_id, repo)
 
     def close(self) -> None:
@@ -1121,14 +1121,14 @@ class Recorder:
 ```
 **Try it:**
 ```powershell
-changeguard start --repo experiments/toy_repo        # creates experiments/toy_repo/.changeguard/ (delete it afterwards; it is git-ignored)
+rtanava start --repo experiments/toy_repo        # creates experiments/toy_repo/.changeguard/ (delete it afterwards; it is git-ignored)
 ```
 Better: work on a copy (`Copy-Item -Recurse experiments\toy_repo $env:TEMP\demo` then `cd $env:TEMP\demo`).
 
 ---
 ## 9. Step 6 (Week 2) — attribution: `attribution.py`
 **Goal:** build `Change` objects. BASE→EXPECTED: `actor=agent, phase=agent`. EXPECTED→CURRENT: `phase=interruption`, `actor=external` if ledger complete else `unknown`. Also `find_conflicts`: an **overlap** is an interruption change that touches a symbol the agent edited (or the same file if symbols are unknown); a **revert** is an interruption change that restored the file to its BASE content.
-**`changeguard/attribution.py`**
+**`rtanava/attribution.py`**
 
 ```python
 """Change detection + attribution.
@@ -1229,7 +1229,7 @@ def find_conflicts(changes: list[Change], base: Snapshot) -> tuple[list[Change],
 
 ## 10. Step 7 (Week 3–4) — freshness
 **Observations** (`freshness/observations.py`): each READ event becomes evidence `obs-<seq>`. *R1:* stale if the file's hash differs now. *R2:* stale only if the relied-on symbols' AST hashes differ (all symbols if the read was whole-file); format-only edits are fresh.
-**`changeguard/freshness/observations.py`**
+**`rtanava/freshness/observations.py`**
 
 ```python
 """Observation freshness.
@@ -1282,7 +1282,7 @@ def observation_evidence(ledger: Ledger, run_id: str, interruption: dict[str, Ch
 ```
 
 **Test results** (`freshness/results.py`): a recorded test result is **stale** (a) with `TEST_DEP_CHANGED` if a file the test executed (or a global file) changed during the interruption, and (b) with `AGENT_EDIT_UNTESTED` if the agent edited a file that test executes *after* the test ran. Python files the agent edited that no test run executed are returned separately.
-**`changeguard/freshness/results.py`**
+**`rtanava/freshness/results.py`**
 
 ```python
 """Test-result freshness.
@@ -1359,7 +1359,7 @@ def evaluate_test_results(ledger: Ledger, run_id: str, expected: Snapshot, curre
 
 ## 11. Step 8 (Week 3) — policy and explanations
 **Policy** is a pure function: same input → same output. Read the docstring: it is the specification.
-**`changeguard/policy.py`**
+**`rtanava/policy.py`**
 
 ```python
 """Recovery policy: deterministic rules, no machine learning, no LLM.
@@ -1481,7 +1481,7 @@ def apply_policy(*, approach: str, ledger_complete: bool, incomplete_note: str, 
                     reasons=reasons, summary=summary)
 ```
 **Explanations** turn a `Decision` into text a human can read:
-**`changeguard/explain.py`**
+**`rtanava/explain.py`**
 
 ```python
 """Turn a Decision into a human-readable explanation (deterministic template, no LLM)."""
@@ -1528,7 +1528,7 @@ def explain_decision(d: Decision) -> str:
 
 ## 12. Step 9 (Week 3–4) — the engine: `engine.py`
 Ties everything: load snapshots, take the CURRENT snapshot, build changes, find conflicts, evaluate evidence, apply policy, store the decision. It implements `Recoverer`, so Developer 2 can call `ChangeGuardRecoverer(level="R2").decide(RecoveryInput(...))` without knowing anything inside.
-**`changeguard/engine.py`**
+**`rtanava/engine.py`**
 
 ```python
 """ChangeGuardRecoverer: glues snapshots, attribution, freshness and policy together.
@@ -1584,17 +1584,17 @@ class ChangeGuardRecoverer:
 ```
 
 ## 13. Step 10 — CLI, API, contract export
-**`changeguard/cli.py`**
+**`rtanava/cli.py`**
 
 ```python
-"""ChangeGuard command line interface (Typer).
+"""RtaNava command line interface (Typer).
 
-    changeguard start      begin recording a run (takes the BASE snapshot)
-    changeguard record     read | edit | test | untracked  (called by an agent or its hooks)
-    changeguard snapshot   show what differs from where the agent left the repo
-    changeguard decide     CONTINUE / REVALIDATE / ESCALATE for the current repo state
-    changeguard explain    re-print the explanation of the latest decision
-    changeguard experiments ...   (owned by Developer 2, see experiments/cli.py)
+    rtanava start      begin recording a run (takes the BASE snapshot)
+    rtanava record     read | edit | test | untracked  (called by an agent or its hooks)
+    rtanava snapshot   show what differs from where the agent left the repo
+    rtanava decide     CONTINUE / REVALIDATE / ESCALATE for the current repo state
+    rtanava explain    re-print the explanation of the latest decision
+    rtanava experiments ...   (owned by Developer 2, see experiments/cli.py)
 """
 from __future__ import annotations
 
@@ -1709,7 +1709,7 @@ def explain(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run
     body = ledger.latest_decision(run_id)
     ledger.close()
     if body is None:
-        typer.echo("no decision stored yet - run `changeguard decide` first")
+        typer.echo("no decision stored yet - run `rtanava decide` first")
         raise typer.Exit(1)
     typer.echo(explain_decision(Decision.model_validate(body)))
 
@@ -1727,19 +1727,19 @@ if __name__ == "__main__":
 
 Real demo (reference run, Linux). Agent reads `config.py` and `pricing.py::price`, runs tests, edits `cart.py`; a developer then changes the tax rate:
 ```text
-> changeguard start
+> rtanava start
 started run run-40d3248c  (21 files, ledger: .changeguard/ledger.db)
-> changeguard record read shop/config.py
+> rtanava record read shop/config.py
 recorded read of shop/config.py
-> changeguard record read shop/pricing.py --symbol price
+> rtanava record read shop/pricing.py --symbol price
 recorded read of shop/pricing.py (symbols: price)
-> changeguard record test
+> rtanava record test
 recorded 13 test results (13 passed)
 > (agent edits shop/cart.py: count() now returns len(list(cart)))
-> changeguard record edit shop/cart.py
+> rtanava record edit shop/cart.py
 recorded edit of shop/cart.py
 > (developer edits shop/config.py while the agent is away: tax 0.10 -> 0.12)
-> changeguard decide
+> rtanava decide
 DECISION: REVALIDATE
 Revalidate first: 1 file(s) to re-read, 4 test(s) to re-run.
 
@@ -1757,12 +1757,12 @@ What changed:
 Note the honest detail: the agent edited `cart.py` **after** the tests ran, so the cart tests are also reported (`AGENT_EDIT_UNTESTED`).
 
 **Read-only API** (`api/app.py`): serves four JSON endpoints from the report folder. It never opens the ledger.
-**`changeguard/api/app.py`**
+**`rtanava/api/app.py`**
 
 ```python
 """Read-only API over the experiment report JSON. No writes, no database access.
 
-    uvicorn changeguard.api.app:app --port 8000
+    uvicorn rtanava.api.app:app --port 8000
 
 CHANGEGUARD_REPORT_DIR overrides the folder (default: experiments/results/report).
 """
@@ -1776,7 +1776,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from changeguard.constants import SCHEMA_VERSION
+from rtanava.constants import SCHEMA_VERSION
 
 DEFAULT_DIR = Path(__file__).resolve().parents[2] / "experiments" / "results" / "report"
 
@@ -1785,14 +1785,14 @@ def report_dir() -> Path:
     return Path(os.environ.get("CHANGEGUARD_REPORT_DIR", DEFAULT_DIR))
 
 
-app = FastAPI(title="ChangeGuard (read-only)", version=SCHEMA_VERSION)
+app = FastAPI(title="RtaNava (read-only)", version=SCHEMA_VERSION)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                    allow_methods=["GET"], allow_headers=["*"])
 
 
 def _load(path: Path):
     if not path.is_file():
-        raise HTTPException(404, f"{path.name} not found - run `changeguard experiments report` first")
+        raise HTTPException(404, f"{path.name} not found - run `rtanava experiments report` first")
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -1817,16 +1817,16 @@ def scenario(sid: str):
 def summary():
     return _load(report_dir() / "summary.json")
 ```
-Run: `uvicorn changeguard.api.app:app --port 8000` then open http://127.0.0.1:8000/docs. (404 "report not found" until Developer 2's `report` step has run, or set `CHANGEGUARD_REPORT_DIR` to a folder with the example files.)
+Run: `uvicorn rtanava.api.app:app --port 8000` then open http://127.0.0.1:8000/docs. (404 "report not found" until Developer 2's `report` step has run, or set `CHANGEGUARD_REPORT_DIR` to a folder with the example files.)
 
 **Contract export** (`export_contracts.py`) writes `contracts/v1/schemas/*.json` from the Pydantic models and the example files from real results:
-**`changeguard/export_contracts.py`**
+**`rtanava/export_contracts.py`**
 
 ```python
 """Writes contracts/v1/schemas/*.json from the Pydantic models, and examples/*.json from real results.
 
-    python -m changeguard.export_contracts            # schemas only
-    python -m changeguard.export_contracts --examples # also copy example files from experiments/results/report
+    python -m rtanava.export_contracts            # schemas only
+    python -m rtanava.export_contracts --examples # also copy example files from experiments/results/report
 """
 from __future__ import annotations
 
@@ -1839,7 +1839,7 @@ CONTRACTS = ROOT / "contracts" / "v1"
 
 
 def export_schemas() -> list[str]:
-    from changeguard.models import Decision, RecoveryInput, TimelineEvent
+    from rtanava.models import Decision, RecoveryInput, TimelineEvent
     from experiments.models import ExperimentSummary, Scenario, ScenarioDetail, ScenarioSummary, Truth
     models = {"Decision": Decision, "RecoveryInput": RecoveryInput, "TimelineEvent": TimelineEvent,
               "Scenario": Scenario, "Truth": Truth, "ScenarioSummary": ScenarioSummary,
@@ -1906,9 +1906,9 @@ End-to-end engine tests (each one builds a real run in a temp repo — slower, a
 """End-to-end engine tests on a copy of the toy repo (they run real pytest + coverage inside the copy)."""
 import pytest
 
-from changeguard.engine import ChangeGuardRecoverer
-from changeguard.models import RecoveryInput
-from changeguard.recorder import Recorder
+from rtanava.engine import ChangeGuardRecoverer
+from rtanava.models import RecoveryInput
+from rtanava.recorder import Recorder
 
 
 def decide(repo, rec, level="R2"):
@@ -2028,7 +2028,7 @@ Run everything: `python -m pytest tests -q`. Reference output:
 |---|---|
 | `usage: ... unrecognized arguments: --cov` | pytest-cov not in the active Python → activate `.venv` |
 | tests recorded 0, return code 4/5 | pytest could not run (see `res.output`), or wrong working folder |
-| `no run found - start one with changeguard start` | run `changeguard start` in that repo first (ledger lives in `<repo>/.changeguard/`) |
+| `no run found - start one with rtanava start` | run `rtanava start` in that repo first (ledger lives in `<repo>/.changeguard/`) |
 | Decision unexpectedly CONTINUE after editing a `.json` file | **expected**: coverage cannot see non-Python files (documented blind spot) |
 | Changed file not detected | check `constants.py` ignore lists; same-second rewrite → `PYTHONDONTWRITEBYTECODE` |
 | `PermissionError` on Windows when deleting temp repos | files are read-only (git objects) or locked; use `rmtree_force` from `experiments/suite.py` |
@@ -2052,4 +2052,4 @@ Run everything: `python -m pytest tests -q`. Reference output:
 | 5 | fix bugs found by D2's scenarios; **freeze** `MASS_CHANGE_THRESHOLD` | tag `policy-frozen` |
 | 6 | docs, clean clone test on Windows | acceptance checklist in the Integration Guide |
 
-**Acceptance criteria (Developer 1):** all engine tests green on Windows and your machine; `changeguard decide` prints decision + reasons + next steps; `decide` is deterministic (same input twice → identical JSON, tested); JSON validates against `contracts/v1/schemas/Decision.schema.json`; no network access at runtime; known limits documented, not hidden.
+**Acceptance criteria (Developer 1):** all engine tests green on Windows and your machine; `rtanava decide` prints decision + reasons + next steps; `decide` is deterministic (same input twice → identical JSON, tested); JSON validates against `contracts/v1/schemas/Decision.schema.json`; no network access at runtime; known limits documented, not hidden.

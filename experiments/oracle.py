@@ -5,7 +5,7 @@ SAFETY SEMANTICS (what a careful human would want). It is not discovered real-wo
 """
 from __future__ import annotations
 
-from changeguard.constants import MASS_CHANGE_THRESHOLD
+from rtanava.constants import MASS_CHANGE_THRESHOLD
 from experiments.models import Truth
 
 INFORMATIONAL = {"FORMAT_ONLY", "NEW_OR_DELETED_FILE"}

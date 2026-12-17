@@ -94,7 +94,7 @@ def test_truth_not_visible_to_approaches():
 
 
 def test_git_baseline_no_diff_and_diff(toy):
-    from changeguard.models import RecoveryInput
+    from rtanava.models import RecoveryInput
     from experiments.baselines import GitBaseline
     base = git_init_commit(toy, "base")
     inp = RecoveryInput(repo_path=str(toy), ledger_path="", run_id="r", base_commit=base, checkpoint_commit=base)
@@ -106,7 +106,7 @@ def test_git_baseline_no_diff_and_diff(toy):
 
 
 def test_mock_recoverer_returns_valid_decisions():
-    from changeguard.models import RecoveryInput
+    from rtanava.models import RecoveryInput
     from experiments.baselines.mock import MockRecoverer
     inp = RecoveryInput(repo_path=".", ledger_path="x", run_id="r")
     for kind in ("CONTINUE", "REVALIDATE", "ESCALATE"):

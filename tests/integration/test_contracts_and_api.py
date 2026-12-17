@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-from changeguard.models import Decision
+from rtanava.models import Decision
 from experiments.models import ExperimentSummary, ScenarioDetail
 
 C = Path(__file__).resolve().parents[2] / "contracts" / "v1"
-pytestmark = pytest.mark.skipif(not (C / "examples").exists(), reason="run `python -m changeguard.export_contracts --examples`")
+pytestmark = pytest.mark.skipif(not (C / "examples").exists(), reason="run `python -m rtanava.export_contracts --examples`")
 
 
 @pytest.mark.parametrize("name", ["decision_continue", "decision_revalidate", "decision_escalate"])
@@ -25,7 +25,7 @@ def test_schema_files_are_current():
     """A schema file that differs from the model means someone changed a model without re-exporting."""
     for name, model in {"Decision": Decision, "ExperimentSummary": ExperimentSummary}.items():
         on_disk = json.loads((C / "schemas" / f"{name}.schema.json").read_text(encoding="utf-8"))
-        assert on_disk == model.model_json_schema(), f"re-run: python -m changeguard.export_contracts ({name})"
+        assert on_disk == model.model_json_schema(), f"re-run: python -m rtanava.export_contracts ({name})"
 
 
 def test_api_serves_example_report(tmp_path, monkeypatch):
@@ -35,7 +35,7 @@ def test_api_serves_example_report(tmp_path, monkeypatch):
     (tmp_path / "scenarios.json").write_text((C / "examples" / "scenarios_index.json").read_text(encoding="utf-8"))
     (tmp_path / "scenarios" / "demo.json").write_text((C / "examples" / "scenario_detail.json").read_text(encoding="utf-8"))
     monkeypatch.setenv("CHANGEGUARD_REPORT_DIR", str(tmp_path))
-    from changeguard.api.app import app
+    from rtanava.api.app import app
     c = TestClient(app)
     assert c.get("/api/health").json()["status"] == "ok"
     assert isinstance(c.get("/api/scenarios").json(), list)

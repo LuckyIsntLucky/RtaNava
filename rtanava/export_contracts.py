@@ -1,7 +1,7 @@
 """Writes contracts/v1/schemas/*.json from the Pydantic models, and examples/*.json from real results.
 
-    python -m changeguard.export_contracts            # schemas only
-    python -m changeguard.export_contracts --examples # also copy example files from experiments/results/report
+    python -m rtanava.export_contracts            # schemas only
+    python -m rtanava.export_contracts --examples # also copy example files from experiments/results/report
 """
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ CONTRACTS = ROOT / "contracts" / "v1"
 
 
 def export_schemas() -> list[str]:
-    from changeguard.models import Decision, RecoveryInput, TimelineEvent
+    from rtanava.models import Decision, RecoveryInput, TimelineEvent
     from experiments.models import ExperimentSummary, Scenario, ScenarioDetail, ScenarioSummary, Truth
     models = {"Decision": Decision, "RecoveryInput": RecoveryInput, "TimelineEvent": TimelineEvent,
               "Scenario": Scenario, "Truth": Truth, "ScenarioSummary": ScenarioSummary,

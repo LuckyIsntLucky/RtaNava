@@ -51,11 +51,11 @@ class Recorder:
 
     @classmethod
     def attach(cls, repo, ledger_path=None, run_id: Optional[str] = None) -> "Recorder":
-        """Re-open an existing run (used by `changeguard record ...` CLI calls)."""
+        """Re-open an existing run (used by `rtanava record ...` CLI calls)."""
         ledger = Ledger(ledger_path or default_ledger_path(repo))
         run_id = run_id or ledger.latest_run_id()
         if not run_id or not ledger.run_exists(run_id):
-            raise ValueError("no run found - start one with `changeguard start` first")
+            raise ValueError("no run found - start one with `rtanava start` first")
         return cls(ledger, run_id, repo)
 
     def close(self) -> None:

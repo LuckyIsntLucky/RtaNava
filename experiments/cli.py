@@ -1,4 +1,4 @@
-"""`changeguard experiments ...` sub-commands (Developer 2)."""
+"""`rtanava experiments ...` sub-commands (Developer 2)."""
 from __future__ import annotations
 
 from typing import Optional
@@ -31,7 +31,7 @@ def run(approach: str = typer.Option("all", help="git | composition | changeguar
     if only:
         ids = [i for i in ids if only in i]
     if not ids:
-        raise typer.Exit("no scenarios found - run `changeguard experiments generate` first")
+        raise typer.Exit("no scenarios found - run `rtanava experiments generate` first")
     for a in (APPROACHES if approach == "all" else [approach]):
         run_approach(a, ids, repeats)
 

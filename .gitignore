@@ -7,7 +7,7 @@ __pycache__/
 .coverage
 .coverage.*
 .testmondata*
-# ChangeGuard working data
+# RtaNava working data
 .changeguard/
 experiments/results/
 experiments/scenarios/

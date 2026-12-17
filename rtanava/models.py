@@ -1,7 +1,7 @@
 """SHARED CONTRACT (v1). Changing this file needs BOTH developers to approve.
 
 Every object that crosses the Dev 1 / Dev 2 boundary is defined here.
-`python -m changeguard.export_contracts` turns these into JSON Schemas and
+`python -m rtanava.export_contracts` turns these into JSON Schemas and
 example files under contracts/v1/.
 """
 from __future__ import annotations

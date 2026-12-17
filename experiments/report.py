@@ -5,7 +5,7 @@ import html
 import json
 from pathlib import Path
 
-from changeguard.models import Decision, TimelineEvent
+from rtanava.models import Decision, TimelineEvent
 from experiments import metrics
 from experiments.baselines import APPROACHES
 from experiments.generator.build import SCENARIO_DIR
@@ -83,9 +83,9 @@ def write_html(out: Path, summary, index) -> None:
         f"<tr><td>{e(s['scenario_id'])}</td><td>{s['expected_decision']}</td>" +
         "".join(f"<td>{s['decisions'].get(n, '')}</td>" for n in names) + "</tr>" for s in index)
     notes = "".join(f"<li>{e(n)}</li>" for n in summary.notes)
-    (out / "report.html").write_text(f"""<!doctype html><meta charset="utf-8"><title>ChangeGuard results</title>
+    (out / "report.html").write_text(f"""<!doctype html><meta charset="utf-8"><title>RtaNava results</title>
 <style>body{{font:15px system-ui;margin:2rem;max-width:1100px}}table{{border-collapse:collapse}}td,th{{border:1px solid #ccc;padding:4px 8px}}</style>
-<h1>ChangeGuard experiment results</h1><p>{summary.scenario_count} scenarios, {summary.repeats} repeats.</p>
+<h1>RtaNava experiment results</h1><p>{summary.scenario_count} scenarios, {summary.repeats} repeats.</p>
 <table><tr><th>approach</th><th>correct</th><th>wrong CONTINUE</th><th>over-cautious</th><th>missed stale tests</th><th>tests rerun / full-suite</th><th>overwrites</th></tr>{rows}</table>
 <h2>Scenarios</h2><table><tr><th>scenario</th><th>oracle</th>{''.join(f'<th>{e(n)}</th>' for n in names)}</tr>{srows}</table>
 <h2>Notes</h2><ul>{notes}</ul>""", encoding="utf-8")

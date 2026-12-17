@@ -1,11 +1,11 @@
-"""ChangeGuard command line interface (Typer).
+"""RtaNava command line interface (Typer).
 
-    changeguard start      begin recording a run (takes the BASE snapshot)
-    changeguard record     read | edit | test | untracked  (called by an agent or its hooks)
-    changeguard snapshot   show what differs from where the agent left the repo
-    changeguard decide     CONTINUE / REVALIDATE / ESCALATE for the current repo state
-    changeguard explain    re-print the explanation of the latest decision
-    changeguard experiments ...   (owned by Developer 2, see experiments/cli.py)
+    rtanava start      begin recording a run (takes the BASE snapshot)
+    rtanava record     read | edit | test | untracked  (called by an agent or its hooks)
+    rtanava snapshot   show what differs from where the agent left the repo
+    rtanava decide     CONTINUE / REVALIDATE / ESCALATE for the current repo state
+    rtanava explain    re-print the explanation of the latest decision
+    rtanava experiments ...   (owned by Developer 2, see experiments/cli.py)
 """
 from __future__ import annotations
 
@@ -120,7 +120,7 @@ def explain(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run
     body = ledger.latest_decision(run_id)
     ledger.close()
     if body is None:
-        typer.echo("no decision stored yet - run `changeguard decide` first")
+        typer.echo("no decision stored yet - run `rtanava decide` first")
         raise typer.Exit(1)
     typer.echo(explain_decision(Decision.model_validate(body)))
 

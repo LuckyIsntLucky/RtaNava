@@ -3,7 +3,7 @@ from experiments.baselines.git_baseline import GitBaseline
 
 
 def get_approach(name: str):
-    from changeguard.engine import ChangeGuardRecoverer
+    from rtanava.engine import ChangeGuardRecoverer
     if name == "git":
         return GitBaseline()
     if name == "composition":
