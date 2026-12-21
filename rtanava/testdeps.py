@@ -51,6 +51,10 @@ def pytest_env(extra: Optional[dict] = None) -> dict:
     env["PYTHONPATH"] = pkg_parent + os.pathsep + env.get("PYTHONPATH", "")
     env["PYTHONDONTWRITEBYTECODE"] = "1"       # avoids stale .pyc when a file is rewritten within one second
     env["PYTHONUTF8"] = "1"
+    # On Python 3.15 the default tracer loses repeated fixture-setup contexts,
+    # so a shared conftest.py is linked to only one test. The C tracer records
+    # every context, as on the Linux reference build.
+    env["COVERAGE_CORE"] = "ctrace"
     env.update(extra or {})
     return env
 

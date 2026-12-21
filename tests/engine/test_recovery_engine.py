@@ -175,6 +175,29 @@ def test_coverage_paths_with_backslashes_are_normalised(tmp_path):
     assert _norm(".\\tests\\conftest.py", tmp_path) == "tests/conftest.py"
 
 
+def test_shared_conftest_fixture_is_attributed_to_every_test_that_uses_it(toy):
+    """Regression: Python 3.15 default coverage tracer drops repeated fixture contexts."""
+    from rtanava.testdeps import pytest_env, run_pytest
+
+    assert pytest_env()["COVERAGE_CORE"] == "ctrace"
+
+    res = run_pytest(toy, coverage=True)
+    assert res.returncode == 0
+
+    fixture_users = {
+        "tests/test_cart.py::test_total",
+        "tests/test_cart.py::test_count",
+        "tests/test_cart.py::test_cart_limit",
+        "tests/test_pricing.py::test_base_price",
+        "tests/test_pricing.py::test_book_discount",
+        "tests/test_pricing.py::test_price_includes_tax",
+    }
+    with_conftest = {
+        test for test, files in res.deps.items() if "tests/conftest.py" in files
+    }
+    assert with_conftest == fixture_users
+
+
 def test_non_ascii_test_output_does_not_break_the_runner(toy):
     """The runner should handle non-ASCII pytest output on Windows."""
     (toy / "tests" / "test_unicode.py").write_text(

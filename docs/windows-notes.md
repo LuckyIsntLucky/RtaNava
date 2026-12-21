@@ -30,9 +30,12 @@ dependency of several tests (`test_cart_limit`, `test_count`, `test_total`, `tes
 `test_book_discount`, `test_price_includes_tax`). In this Windows run, `tests/conftest.py` appears
 only for `test_total`. For example, `test_base_price` shows only `tests/test_pricing.py`.
 
-The cause is not investigated yet. This matters because files seen only at import time are treated
-as dependencies of every test. Developer 1 should check this before relying on `conftest.py`
-attribution in results.
+Cause: the default coverage tracer on Python 3.15.2 (coverage 7.18.0) loses repeated
+fixture-setup contexts. With `COVERAGE_CORE=ctrace`, the spike matches the Linux reference output
+and `tests/conftest.py` is listed for all six fixture-using tests. This mattered because the engine
+saw too few tests that depend on `tests/conftest.py`; after changing the fixture, only one test was
+marked stale instead of six. `pytest_env()` in `rtanava/testdeps.py` now sets `COVERAGE_CORE=ctrace`,
+with regression test `test_shared_conftest_fixture_is_attributed_to_every_test_that_uses_it`.
 
 ## Problems found on Windows and fixed
 
