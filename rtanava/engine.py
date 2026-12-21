@@ -13,6 +13,7 @@ from .freshness.results import evaluate_test_results
 from .ledger.db import Ledger
 from .models import Decision, RecoveryInput
 from .policy import apply_policy
+from .relevance import added_file_relevance
 from .snapshot import take_snapshot
 
 
@@ -38,11 +39,16 @@ class ChangeGuardRecoverer:
             interruption = {c.file: c for c in changes if c.phase == "interruption"}
             obs = observation_evidence(ledger, run, interruption, self.level)
             tests, untested = evaluate_test_results(ledger, run, expected, current)
+            results = ledger.latest_test_results(run)
+            test_dirs = {t.split("::")[0].rsplit("/", 1)[0] if "/" in t.split("::")[0] else "."
+                         for t in results}
+            relevant = {c.file: why for c in changes if c.phase == "interruption" and c.kind == "added"
+                        for why in [added_file_relevance(c.file, test_dirs)] if why}
             note = ledger.db.execute("SELECT incomplete_note FROM runs WHERE run_id=?", (run,)).fetchone()[0]
             decision = apply_policy(approach=self.name, ledger_complete=complete, incomplete_note=note or "",
                                     changes=changes, overlaps=overlaps, reverts=reverts,
                                     evidence=obs + tests, untested_files=untested,
-                                    results=ledger.latest_test_results(run))
+                                    results=results, relevant_files=relevant)
             ledger.add_event(run, "DECISION", data={"decision": decision.decision, "note": decision.summary})
             ledger.save_decision(run, self.name, decision.decision, decision.model_dump_json())
             return decision

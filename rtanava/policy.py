@@ -23,11 +23,13 @@ def _who(c: Change) -> str:
 
 def apply_policy(*, approach: str, ledger_complete: bool, incomplete_note: str, changes: list[Change],
                  overlaps: list[Change], reverts: list[Change], evidence: list[Evidence],
-                 untested_files: list[str], results: dict, threshold: int = MASS_CHANGE_THRESHOLD) -> Decision:
+                 untested_files: list[str], results: dict, relevant_files: dict[str, str] | None = None,
+                 threshold: int = MASS_CHANGE_THRESHOLD) -> Decision:
     interruption = [c for c in changes if c.phase == "interruption"]
     relevant = [c for c in interruption if not c.format_only]
     reasons: list[Reason] = []
     esc = rev = False
+    relevant_files = relevant_files or {}
 
     # ---- informational reasons ----
     for c in interruption:
@@ -88,6 +90,17 @@ def apply_policy(*, approach: str, ledger_complete: bool, incomplete_note: str, 
                                   message=f"{len(tests)} recorded test result(s) {what} ({', '.join(files)}): {shown}."))
     tests_to_rerun = sorted({e.subject for e in stale if e.kind == "test_result"})
     rerun_all = False
+    # a NEW file that can change how already-run tests behave: nothing we recorded says which tests
+    # it affects, so every recorded test result is treated as stale
+    new_relevant = {c.file: relevant_files[c.file] for c in interruption
+                    if c.kind == "added" and c.file in relevant_files}
+    for f, why in sorted(new_relevant.items()):
+        rev = True
+        tests_to_rerun = sorted(set(tests_to_rerun) | set(results))
+        reasons.append(Reason(code="NEW_OR_DELETED_FILE", files=[f],
+                              change_ids=[c.change_id for c in interruption if c.file == f],
+                              message=f"{f} was added and is relevant: {why}. All {len(results)} recorded "
+                                      "test result(s) must be re-run."))
     for f in untested_files:
         rev = True
         dependents = sorted(t for t, i in results.items() if f in i["deps"])
