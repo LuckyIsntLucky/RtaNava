@@ -35,6 +35,16 @@ def _db(repo: Path, db: Optional[Path]) -> Path:
     return Path(db) if db else default_ledger_path(repo)
 
 
+def _require_run(ledger: Ledger, run: Optional[str]) -> str:
+    """Return the requested or latest run id, or stop with a clear message when there is none."""
+    run_id = run or ledger.latest_run_id()
+    if not run_id or not ledger.run_exists(run_id):
+        ledger.close()
+        typer.echo("no run found - start one with `rtanava start` first")
+        raise typer.Exit(1)
+    return run_id
+
+
 @app.command()
 def start(repo: Path = Repo, db: Optional[Path] = Db, run_id: Optional[str] = typer.Option(None, "--run-id"),
           late_start: bool = typer.Option(False, "--late-start", help="Recording began after the agent had already started.")):
@@ -88,7 +98,7 @@ def snapshot(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Ru
              label: Optional[str] = typer.Option(None, "--label", help="Also save the snapshot under this name.")):
     """Show which files differ from where the agent left the repository."""
     ledger = Ledger(_db(repo, db))
-    run_id = run or ledger.latest_run_id()
+    run_id = _require_run(ledger, run)
     expected, current = ledger.expected_manifest(run_id), take_snapshot(repo)
     if label:
         ledger.save_snapshot(run_id, label, current)
@@ -105,7 +115,7 @@ def decide(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run,
            as_json: bool = typer.Option(False, "--json", help="Print the Decision as JSON.")):
     """Decide CONTINUE / REVALIDATE / ESCALATE for the repository as it is now."""
     ledger = Ledger(_db(repo, db))
-    run_id = run or ledger.latest_run_id()
+    run_id = _require_run(ledger, run)
     ledger.close()
     dec = ChangeGuardRecoverer(level).decide(RecoveryInput(repo_path=str(repo), ledger_path=str(_db(repo, db)),
                                                            run_id=run_id))
@@ -116,7 +126,7 @@ def decide(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run,
 def explain(repo: Path = Repo, db: Optional[Path] = Db, run: Optional[str] = Run):
     """Re-print the explanation of the latest stored decision."""
     ledger = Ledger(_db(repo, db))
-    run_id = run or ledger.latest_run_id()
+    run_id = _require_run(ledger, run)
     body = ledger.latest_decision(run_id)
     ledger.close()
     if body is None:
