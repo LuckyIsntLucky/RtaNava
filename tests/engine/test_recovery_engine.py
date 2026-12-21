@@ -110,3 +110,103 @@ def test_non_python_data_file_is_a_documented_blind_spot(toy):
     edit(toy, "shop/loyalty.json", '"gold": 3', '"gold": 4')
     d = decide(toy, rec)
     assert d.decision == "CONTINUE"        # coverage.py cannot see JSON files: this limit is stated in the docs
+
+
+# ---------------- new / deleted files ----------------
+def test_deleted_file_the_agent_read_makes_the_observation_stale(run):
+    toy, rec = run
+    (toy / "shop" / "config.py").unlink()
+    d = decide(toy, rec)
+    assert d.decision == "REVALIDATE" and "OBS_FILE_CHANGED" in codes(d)
+
+
+def test_deleted_file_the_agent_edited_escalates(toy):
+    rec = Recorder.start(toy)
+    rec.write_file("shop/utils.py", (toy / "shop/utils.py").read_text(encoding="utf-8").replace(
+        "cents // 100", "cents // 10 // 10"))
+    rec.run_tests()
+    (toy / "shop" / "utils.py").unlink()
+    d = decide(toy, rec)
+    assert d.decision == "ESCALATE" and "EDIT_OVERLAP" in codes(d)
+
+
+def test_deleted_file_a_recorded_test_executed_is_a_stale_test(run):
+    toy, rec = run
+    (toy / "shop" / "inventory.py").unlink()
+    d = decide(toy, rec)
+    assert d.decision == "REVALIDATE" and "TEST_DEP_CHANGED" in codes(d)
+    assert "tests/test_inventory.py::test_in_stock" in d.tests_to_rerun
+
+
+@pytest.mark.parametrize("action", ["add_docs", "delete_docs", "add_unreferenced_module"])
+def test_irrelevant_new_or_deleted_files_do_not_change_the_decision(run, action):
+    toy, rec = run
+    if action == "add_docs":
+        (toy / "docs" / "extra.md").write_text("x", encoding="utf-8")
+    elif action == "delete_docs":
+        (toy / "docs" / "notes.md").unlink()
+    else:
+        (toy / "shop" / "shipping.py").write_text("def f():\n    return 1\n", encoding="utf-8")
+    d = decide(toy, rec)
+    assert d.decision == "CONTINUE"
+    assert "NEW_OR_DELETED_FILE" in codes(d)
+
+
+def test_new_root_conftest_that_changes_behaviour_forces_revalidation(run):
+    toy, rec = run
+    (toy / "conftest.py").write_text("import pytest\n", encoding="utf-8")
+    d = decide(toy, rec)
+    assert d.decision == "REVALIDATE" and "NEW_OR_DELETED_FILE" in codes(d)
+    assert len(d.tests_to_rerun) == 13
+
+
+def test_relevance_rules_unit():
+    from rtanava.relevance import added_file_relevance as rel
+    assert rel("conftest.py", []) and rel("tests/conftest.py", []) and rel("pytest.ini", [])
+    assert rel("json.py", []) and rel("tests/random.py", ["tests"])
+    assert rel("shop/json.py", ["tests"]) is None
+    assert rel("shop/shipping.py", ["tests"]) is None and rel("docs/x.md", []) is None
+
+
+def test_coverage_paths_with_backslashes_are_normalised(tmp_path):
+    from rtanava.testdeps import _norm
+
+    assert _norm("shop\\cart.py", tmp_path) == "shop/cart.py"
+    assert _norm(".\\tests\\conftest.py", tmp_path) == "tests/conftest.py"
+
+
+def test_non_ascii_test_output_does_not_break_the_runner(toy):
+    """The runner should handle non-ASCII pytest output on Windows."""
+    (toy / "tests" / "test_unicode.py").write_text(
+        "def test_unicode():\n    print('caf\\u00e9 \\u2713 \\u4e2d\\u6587')\n    assert True\n",
+        encoding="utf-8",
+    )
+
+    rec = Recorder.start(toy)
+    outcomes = rec.run_tests(["tests/test_unicode.py"])
+    rec.close()
+
+    assert outcomes == {"tests/test_unicode.py::test_unicode": "passed"}
+
+
+def test_open_reader_reads_raw_facts_and_rejects_a_missing_ledger(tmp_path):
+    from rtanava.ledger.db import Ledger, open_reader
+
+    path = tmp_path / "ledger.db"
+    ledger = Ledger(path)
+    ledger.create_run("run-1", tmp_path)
+    ledger.add_event("run-1", "READ", path="shop/auth.py", hash_after="abc")
+    ledger.add_event("run-1", "WRITE", path="shop/cart.py", hash_after="def")
+    ledger.close()
+
+    reader = open_reader(path)
+    try:
+        assert reader.run_exists("run-1")
+        assert reader.read_files("run-1") == {"shop/auth.py": "abc"}
+        assert reader.agent_written_files("run-1") == {"shop/cart.py": "def"}
+        assert reader.tested_ids("run-1") == []
+    finally:
+        reader.close()
+
+    with pytest.raises(FileNotFoundError):
+        open_reader(tmp_path / "missing.db")
