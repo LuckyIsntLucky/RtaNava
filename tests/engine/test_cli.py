@@ -48,3 +48,34 @@ def test_unknown_run_id_stops_with_a_clear_message(tmp_path):
         assert result.exit_code == 1
         assert "no run found - start one with `rtanava start` first" in result.output
         assert "Traceback" not in result.output
+
+
+def test_cli_flow_decides_and_explains_on_the_toy_repo(toy):
+    import json
+
+    def run(*args):
+        result = runner.invoke(app, [*args, "--repo", str(toy)])
+        assert result.exit_code == 0, result.output
+        return result.output
+
+    run("start", "--run-id", "run-demo")
+    run("record", "read", "shop/config.py", "--run", "run-demo")
+    run("record", "read", "shop/pricing.py", "--symbol", "price", "--run", "run-demo")
+    run("record", "test", "--run", "run-demo")
+    cart = toy / "shop" / "cart.py"
+    cart.write_text(cart.read_text(encoding="utf-8").replace("return len(cart)", "return len(list(cart))"),
+                    encoding="utf-8", newline="\n")
+    run("record", "edit", "shop/cart.py", "--run", "run-demo")
+    config = toy / "shop" / "config.py"
+    config.write_text(config.read_text(encoding="utf-8").replace("return 0.10", "return 0.12"),
+                      encoding="utf-8", newline="\n")
+
+    decision = json.loads(run("decide", "--run", "run-demo", "--json"))
+    assert decision["decision"] == "REVALIDATE"
+    codes = {r["code"] for r in decision["reasons"]}
+    assert {"OBS_SYMBOL_CHANGED", "TEST_DEP_CHANGED", "AGENT_EDIT_UNTESTED"} <= codes
+    assert decision["reread_files"] == ["shop/config.py"]
+
+    text = run("explain", "--run", "run-demo")
+    assert "DECISION: REVALIDATE" in text
+    assert "Next steps:" in text
