@@ -32,3 +32,19 @@ def test_experiments_command_shows_error_when_import_fails(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(cli)
+
+
+def test_commands_without_a_run_stop_with_a_clear_message(tmp_path):
+    for command in ("decide", "snapshot", "explain"):
+        result = runner.invoke(app, [command, "--repo", str(tmp_path)])
+        assert result.exit_code == 1
+        assert "no run found - start one with `rtanava start` first" in result.output
+        assert "Traceback" not in result.output
+
+
+def test_unknown_run_id_stops_with_a_clear_message(tmp_path):
+    for command in ("decide", "snapshot", "explain"):
+        result = runner.invoke(app, [command, "--repo", str(tmp_path), "--run", "run-missing"])
+        assert result.exit_code == 1
+        assert "no run found - start one with `rtanava start` first" in result.output
+        assert "Traceback" not in result.output
